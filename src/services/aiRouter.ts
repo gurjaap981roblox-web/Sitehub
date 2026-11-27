@@ -47,20 +47,11 @@ export class AiRouterService {
   // Resolve best model and provider for a given role
   static resolveRoute(role: ModelRole, userPinnedModel?: string): { providerId: string; modelId: string; label: string } {
     if (userPinnedModel && userPinnedModel !== 'auto') {
-      if (userPinnedModel.includes('gemini')) {
-        return { providerId: 'gemini', modelId: 'gemini-3.8-flash', label: 'Google Gemini 3.8 Flash' };
+      if (userPinnedModel.includes('haiku')) {
+        return { providerId: 'claude', modelId: 'claude-haiku-5-5', label: 'Claude Haiku 5.5' };
       }
-      if (userPinnedModel.includes('deepseek')) {
-        return { providerId: 'kira-coding', modelId: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash' };
-      }
-      if (userPinnedModel.includes('glm')) {
-        return { providerId: 'kira-coding', modelId: 'glm-5.1', label: 'GLM 5.1 (Stronger)' };
-      }
-      if (userPinnedModel.includes('nemotron')) {
-        return { providerId: 'nemotron-ultra', modelId: 'nvidia/nemotron-3-ultra', label: 'Nemotron 3 Ultra' };
-      }
-      if (userPinnedModel.includes('general')) {
-        return { providerId: 'kira-general', modelId: 'kira-general-strong', label: 'Kira General Strong' };
+      if (userPinnedModel.includes('sonnet') || userPinnedModel.includes('claude')) {
+        return { providerId: 'claude', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' };
       }
       if (userPinnedModel.includes('mock')) {
         return { providerId: 'mock-provider', modelId: 'mock-smart-builder', label: 'Mock Smart Builder' };
@@ -70,7 +61,7 @@ export class AiRouterService {
     const routes = StorageService.getModelRoutes();
     const route = routes.find(r => r.role === role);
     if (!route) {
-      return { providerId: 'gemini', modelId: 'gemini-3.8-flash', label: 'Google Gemini 3.8 Flash' };
+      return { providerId: 'claude', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' };
     }
 
     return {
@@ -124,13 +115,6 @@ export class AiRouterService {
       details: `Routing to ${plannerRoute.label} for layout planning and token evaluation`,
     });
 
-    // Collect any user-entered client secrets from SecretsManager
-    const secrets = StorageService.getSecrets();
-    const clientKeys: Record<string, string> = {};
-    secrets.forEach(s => {
-      if (s.rawValue) clientKeys[s.name] = s.rawValue;
-    });
-
     try {
       const builderRoute = this.resolveRoute('builder', selectedModelOption);
       notifyStep({
@@ -155,7 +139,6 @@ export class AiRouterService {
           currentSite,
           selectedModel: selectedModelOption,
           systemInstructions: currentSite.systemInstructions,
-          clientKeys,
         }),
       });
 

@@ -13,10 +13,11 @@ import path from 'path';
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1); // Render terminates TLS in front of the app
   const config = getServerConfig();
   const PORT = config.port;
 
-  // Validate environment variables at startup
+  // Validate environment variables at startup (throws in production if secrets are missing)
   const validation = validateEnvironmentAtStartup();
   if (!validation.valid) {
     console.warn(`[SiteHub Auth Notice] Missing GitHub credentials: ${validation.missing.join(', ')}.`);
@@ -24,6 +25,12 @@ async function startServer() {
   }
   validation.warnings.forEach(w => console.warn(`[SiteHub Notice] ${w}`));
 
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (!req.path.startsWith('/s/')) res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
   app.use(cookieParser(config.sessionSecret));
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));

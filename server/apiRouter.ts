@@ -18,8 +18,46 @@ import { GitHubApiClient, validateRepoName } from './github/githubApi';
 import { AiService } from './ai/aiService';
 import { AiRouter } from './ai/router';
 import { supabaseStore } from './storage/supabaseStore';
+import { isClaudeConfigured } from './ai/claude';
+import {
+  enforceBudget,
+  getBudgetStatus,
+  loginHandler,
+  loginRateLimiter,
+  logoutHandler,
+  meHandler,
+  rateLimit,
+  requireOwner,
+} from './security/guard';
 
 export const apiRouter = Router();
+
+// ==========================================
+// Security: owner login, route protection, rate limits, AI budget
+// ==========================================
+apiRouter.post('/auth/login', loginRateLimiter, loginHandler);
+apiRouter.post('/auth/logout', logoutHandler);
+apiRouter.get('/auth/me', meHandler);
+
+// Routes that stay public: health, public config, published sites, site form submissions,
+// and the GitHub OAuth callback (GitHub redirects the browser there).
+const PUBLIC_PATHS = [
+  /^\/health$/,
+  /^\/config$/,
+  /^\/s\//,
+  /^\/forms$/,
+  /^\/bookings$/,
+  /^\/orders$/,
+  /^\/github\/callback$/,
+  /^\/authgithub\/callback$/,
+  /^\/auth\//,
+];
+apiRouter.use((req, res, next) =>
+  PUBLIC_PATHS.some(r => r.test(req.path)) ? next() : requireOwner(req, res, next)
+);
+apiRouter.use('/ai', rateLimit(20, 60 * 1000, 'AI requests'));
+apiRouter.use(['/ai/generate', '/ai/chat', '/ai/stream', '/ai/generate-media'], enforceBudget);
+apiRouter.use(['/forms', '/bookings', '/orders'], rateLimit(10, 60 * 1000, 'submissions'));
 
 /**
  * Session resolver middleware: extracts or provisions a secure session ID.
@@ -44,8 +82,8 @@ function resolveSession(req: Request, res: Response): SessionRecord {
   // Set secure cookie for cross-origin preview / production
   res.cookie('sitehub_session', session.id, {
     httpOnly: true,
-    secure: true, // Required for SameSite=None
-    sameSite: 'none', // Required for cross-origin iframe preview
+    secure: getServerConfig().isProduction,
+    sameSite: 'lax',
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   });
   res.setHeader('X-Session-Id', session.id);
@@ -77,9 +115,7 @@ apiRouter.get('/config', (req, res) => {
     appBaseUrl: config.appBaseUrl,
     githubConfigured: config.isGitHubConfigured,
     githubCallbackUrl: config.githubCallbackUrl,
-    hasKiraKey: Boolean(process.env.KIRA_API_KEY),
-    hasKiraCodeKey: Boolean(process.env.KIRA_CODE_API_KEY),
-    hasNemotronKey: Boolean(process.env.NEMOTRON_API_KEY),
+    hasClaudeKey: Boolean(process.env.ANTHROPIC_API_KEY),
   });
 });
 
@@ -274,7 +310,7 @@ const handleOAuthCallback = async (req: Request, res: Response) => {
     res.cookie('sitehub_session', session.id, {
       httpOnly: true,
       secure: true,
-      sameSite: 'none',
+      sameSite: 'lax',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
@@ -492,7 +528,7 @@ apiRouter.get('/github/sync-history', (req, res) => {
 
 apiRouter.post('/ai/generate', async (req, res) => {
   try {
-    const { prompt, currentSite, selectedModel, systemInstructions, clientKeys } = req.body;
+    const { prompt, currentSite, selectedModel, systemInstructions } = req.body;
     if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({ error: 'Missing prompt parameter.' });
     }
@@ -501,8 +537,7 @@ apiRouter.post('/ai/generate', async (req, res) => {
       prompt,
       currentSite,
       selectedModel,
-      systemInstructions,
-      clientKeys
+      systemInstructions
     );
 
     res.json(result);
@@ -528,12 +563,9 @@ apiRouter.post('/ai/test-key', async (req, res) => {
 
 apiRouter.get('/ai/status', (req, res) => {
   res.json({
-    gemini: Boolean(process.env.GEMINI_API_KEY),
-    nemotron: Boolean(process.env.NEMOTRON_API_KEY),
-    kiraCode: Boolean(process.env.KIRA_CODE_API_KEY),
-    kiraGeneral: Boolean(process.env.KIRA_API_KEY),
-    openai: Boolean(process.env.OPENAI_API_KEY),
-    deepseek: Boolean(process.env.DEEPSEEK_API_KEY),
+    provider: 'claude',
+    claude: isClaudeConfigured(),
+    budget: getBudgetStatus(),
     timestamp: new Date().toISOString(),
   });
 });
@@ -544,7 +576,7 @@ apiRouter.get('/ai/models', (req, res) => {
 
 apiRouter.post('/ai/chat', async (req, res) => {
   try {
-    const { messages, prompt, model, systemInstruction, temperature, maxOutputTokens, topP, topK, thinkingLevel, tools, clientKeys } = req.body;
+    const { messages, prompt, model, systemInstruction, temperature, maxOutputTokens, topP, topK, thinkingLevel, tools } = req.body;
     
     // Support single prompt or multi-turn messages array
     const messageList = Array.isArray(messages) && messages.length > 0
@@ -561,7 +593,6 @@ apiRouter.post('/ai/chat', async (req, res) => {
       topK,
       thinkingLevel,
       tools,
-      clientKeys,
     });
 
     res.json(result);
@@ -573,7 +604,7 @@ apiRouter.post('/ai/chat', async (req, res) => {
 
 apiRouter.post('/ai/stream', async (req, res) => {
   try {
-    const { messages, prompt, model, systemInstruction, temperature, maxOutputTokens, topP, topK, thinkingLevel, tools, clientKeys } = req.body;
+    const { messages, prompt, model, systemInstruction, temperature, maxOutputTokens, topP, topK, thinkingLevel, tools } = req.body;
 
     const messageList = Array.isArray(messages) && messages.length > 0
       ? messages
@@ -596,7 +627,6 @@ apiRouter.post('/ai/stream', async (req, res) => {
         topK,
         thinkingLevel,
         tools,
-        clientKeys,
       },
       chunk => {
         res.write(`data: ${JSON.stringify({ chunk })}\n\n`);
@@ -618,7 +648,7 @@ apiRouter.post('/ai/stream', async (req, res) => {
 
 apiRouter.post('/ai/generate-media', async (req, res) => {
   try {
-    const { prompt, style, aspectRatio, clientKeys } = req.body;
+    const { prompt, style, aspectRatio } = req.body;
     if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({ error: 'Prompt is required for media generation.' });
     }
@@ -627,7 +657,6 @@ apiRouter.post('/ai/generate-media', async (req, res) => {
       prompt,
       style,
       aspectRatio,
-      clientKeys,
     });
 
     res.json(result);
@@ -645,36 +674,12 @@ apiRouter.get('/secrets', (req, res) => {
 
   const secretsList = [
     {
-      name: 'KIRA_CODE_API_KEY',
+      name: 'ANTHROPIC_API_KEY',
       category: 'AI key',
       scope: 'App',
-      last4: getLast4(process.env.KIRA_CODE_API_KEY),
-      status: process.env.KIRA_CODE_API_KEY ? 'Connected' : 'Not connected',
-      note: 'kiraai.vn coding key for DeepSeek V4.1 Flash and GLM 5.1',
-    },
-    {
-      name: 'KIRA_API_KEY',
-      category: 'AI key',
-      scope: 'App',
-      last4: getLast4(process.env.KIRA_API_KEY),
-      status: process.env.KIRA_API_KEY ? 'Connected' : 'Not connected',
-      note: 'kiraai.vn general key for planning, copy, and vision models',
-    },
-    {
-      name: 'NEMOTRON_API_KEY',
-      category: 'AI key',
-      scope: 'App',
-      last4: getLast4(process.env.NEMOTRON_API_KEY),
-      status: process.env.NEMOTRON_API_KEY ? 'Connected' : 'Not connected',
-      note: 'NVIDIA Nemotron 3 Ultra for second-opinion review & architecture',
-    },
-    {
-      name: 'GEMINI_API_KEY',
-      category: 'AI key',
-      scope: 'App',
-      last4: getLast4(process.env.GEMINI_API_KEY),
-      status: process.env.GEMINI_API_KEY ? 'Connected' : 'Not connected',
-      note: 'Google Gemini 2.5/3.8 Flash model key',
+      last4: process.env.ANTHROPIC_API_KEY ? '••••' : 'none',
+      status: process.env.ANTHROPIC_API_KEY ? 'Connected' : 'Not connected',
+      note: 'Claude API key (set in the Render dashboard only; never entered in the browser)',
     },
     {
       name: 'GITHUB_CLIENT_ID',
@@ -828,7 +833,7 @@ apiRouter.get('/s/:slug', async (req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self' 'unsafe-inline' https: data:; sandbox allow-scripts allow-forms allow-same-origin;"
+      "default-src 'self' 'unsafe-inline' https: data:; sandbox allow-scripts allow-forms allow-popups;"
     );
     res.send(deployment.htmlContent);
   } catch (err: any) {

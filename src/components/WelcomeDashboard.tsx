@@ -179,11 +179,9 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
                 disabled={isGenerating}
                 className="text-xs bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-neutral-200 focus:outline-none focus:border-indigo-500 font-medium"
               >
-                <option value="auto">⚡ Auto (Gemini 3.8 Flash / Smart Router)</option>
-                <option value="gemini">Google Gemini 3.8 Flash (High Speed & Code)</option>
-                <option value="nemotron">Nemotron 3 Ultra (Architecture & Planner)</option>
-                <option value="deepseek">DeepSeek V4.1 Flash (Coding Fast)</option>
-                <option value="glm">GLM 5.1 (Stronger Coding)</option>
+                <option value="auto">⚡ Auto (Claude picks Sonnet or Haiku)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Full sites, best quality)</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 (Fast & cheap edits)</option>
                 <option value="mock">Built-in Universal Synthesizer (Offline / Free)</option>
               </select>
             </div>

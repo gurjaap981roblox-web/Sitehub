@@ -75,7 +75,7 @@ This guide details how to configure and deploy the production-ready GitHub integ
 
 ### Step 2: Create a Real Repository
 1. In the GitHub modal, select **+ Create New Repository**.
-2. Type a repository name (e.g., `tandoor-restaurant-site`).
+2. Type a repository name (e.g., `my-business-site`).
 3. Choose **Private Repository** (default) or **Public Repository**.
 4. Click **Create on GitHub**.
 5. SiteHub calls `POST /api/github/repos/create`, which creates the repository directly in your GitHub profile via the GitHub REST API.

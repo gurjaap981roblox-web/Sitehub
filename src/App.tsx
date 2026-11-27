@@ -237,11 +237,6 @@ export default function App() {
     setIsGenerating(true);
 
     try {
-      const clientKeys: Record<string, string> = {};
-      secrets.forEach(s => {
-        if (s.rawValue) clientKeys[s.name] = s.rawValue;
-      });
-
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -255,7 +250,6 @@ export default function App() {
           topK: runSettings.topK,
           thinkingLevel: runSettings.thinkingLevel,
           tools: runSettings.tools,
-          clientKeys,
         }),
       });
 

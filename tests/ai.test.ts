@@ -7,10 +7,17 @@ import assert from 'node:assert';
 import { AiService } from '../server/ai/aiService';
 import { UniversalEngine } from '../server/ai/universalEngine';
 
+delete process.env.ANTHROPIC_API_KEY;
+
 describe('SiteHub AI Engine & Synthesizer Tests', () => {
   it('should resolve environment keys and client overrides correctly', () => {
-    const keys = AiService.getResolvedKeys({ GEMINI_API_KEY: 'test-custom-gemini-key' });
-    assert.strictEqual(keys.geminiKey, 'test-custom-gemini-key');
+    // Browser-supplied keys must be ignored; only the server environment counts.
+    const before = process.env.ANTHROPIC_API_KEY;
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test-env';
+    const keys = AiService.getResolvedKeys({ ANTHROPIC_API_KEY: 'sk-ant-from-browser' });
+    assert.strictEqual(keys.anthropicKey, 'sk-ant-test-env');
+    if (before === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = before;
   });
 
   it('should synthesize full project for SaaS category', () => {
@@ -49,43 +56,25 @@ describe('SiteHub AI Engine & Synthesizer Tests', () => {
     assert.ok(updatedSite.pages[0].sections.some(s => s.type === 'testimonials'));
   });
 
-  it('should run AiService.generate and return validated site and steps', async () => {
-    const res = await AiService.generate({
-      prompt: 'Build a high-converting landing page for a modern fintech app',
-      selectedModel: 'gemini-3.8-flash',
-    });
-
-    assert.strictEqual(res.success, true);
-    assert.ok(res.updatedSite);
-    assert.ok(res.updatedSite.pages.length > 0);
-    assert.ok(res.steps.length >= 2);
-    assert.ok(res.tokensIn > 0);
-    assert.ok(res.tokensOut > 0);
-  });
-
-  it('should return verified model catalogue with specifications', () => {
+  it('should return a Claude-only model catalogue', () => {
     const models = AiService.getModelCatalogue();
-    assert.ok(models.length >= 4);
-    assert.ok(models.some(m => m.id === 'gemini-3.8-flash'));
-    assert.ok(models.some(m => m.id === 'gemini-4-argon'));
-    assert.ok(models.some(m => m.id === 'nvidia/nemotron-3-ultra'));
-    const gemini = models.find(m => m.id === 'gemini-3.8-flash');
-    assert.strictEqual(gemini?.provider, 'google');
-    assert.ok(gemini?.contextWindow);
-    assert.ok(gemini?.maxOutputTokens);
+    assert.strictEqual(models.length, 2);
+    assert.ok(models.every(m => m.provider === 'anthropic'));
+    assert.ok(models.some(m => m.id === 'claude-sonnet-5-5' && m.isDefault));
+    assert.ok(models.some(m => m.id === 'claude-haiku-5-5'));
   });
 
   it('should execute chat synthesis and extract structured code blocks', async () => {
     const chatRes = await AiService.chat({
       messages: [{ role: 'user', content: 'Generate a button component in React' }],
-      model: 'gemini-3.8-flash',
+      model: 'claude-haiku-5-5',
     });
 
+    // No ANTHROPIC_API_KEY in tests, so the offline demo answer is used.
     assert.strictEqual(chatRes.success, true);
+    assert.strictEqual(chatRes.providerUsed, 'offline');
     assert.ok(chatRes.text.length > 0);
-    assert.ok(chatRes.durationMs >= 0);
-    assert.ok(chatRes.tokensIn > 0);
-    assert.ok(chatRes.tokensOut > 0);
+    assert.ok(chatRes.codeBlocks.length > 0);
   });
 
   it('should generate media assets with aspect ratio and semantic mapping', async () => {

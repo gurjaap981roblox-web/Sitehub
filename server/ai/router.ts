@@ -3,8 +3,9 @@
  * Orchestrates multi-model routing, prompt construction, validation, and honest telemetry.
  */
 
-import { GoogleGenAI } from '@google/genai';
 import { AiProviderRegistry, LlmMessage } from './providers';
+import { CLAUDE_MODELS, claudeComplete, isClaudeConfigured } from './claude';
+import { recordSpend } from '../security/guard';
 import { extractJsonFromText } from './json';
 import { SiteDocumentSchema, SurgicalPatchSchema } from './schemas';
 import { FULL_SITE_SYNTHESIS_SYSTEM_PROMPT, SURGICAL_PATCH_SYSTEM_PROMPT } from './prompts';
@@ -27,6 +28,7 @@ export interface GenerateSiteResult {
   steps: GenerationProgressStep[];
   tokensIn?: number;
   tokensOut?: number;
+  costUsd?: number;
   durationMs: number;
   isDemoMode?: boolean;
   error?: string;
@@ -136,7 +138,7 @@ export class AiRouter {
 
     // REAL AI CALL
     steps[0].status = 'completed';
-    steps[0].details = `Routing order to available AI providers: ${availableProviders.join(', ')}`;
+    steps[0].details = `Using ${availableProviders.join(', ')}`;
 
     steps.push({
       step: '2. Multi-Model AST Synthesis',
@@ -167,7 +169,8 @@ export class AiRouter {
       messages,
       selectedModel,
       clientKeys,
-      systemPrompt
+      systemPrompt,
+      { preferFast: Boolean(isModification), maxTokens: isModification ? 6000 : 16000 }
     );
 
     if (!callResult.success || !callResult.content) {
@@ -186,19 +189,21 @@ export class AiRouter {
     }
 
     // Extract and validate JSON
-    const parsedJson = extractJsonFromText(callResult.content);
+    let parsedJson = extractJsonFromText(callResult.content);
 
     if (!parsedJson) {
       // Automatic repair attempt
       const repairMessages: LlmMessage[] = [
         { role: 'system', content: 'You are a JSON repair specialist. Output ONLY the corrected, valid JSON object without any commentary.' },
-        { role: 'user', content: `Please fix this invalid JSON so it parses cleanly:\n${callResult.content.slice(0, 3000)}` },
+        { role: 'user', content: `Please fix this invalid JSON so it parses cleanly:\n${callResult.content.slice(0, 60000)}` },
       ];
 
-      const repairCall = await AiProviderRegistry.executeWithFallback(repairMessages, selectedModel, clientKeys);
+      const repairCall = await AiProviderRegistry.executeWithFallback(repairMessages, 'claude-haiku-5-5', clientKeys, undefined, { preferFast: true, maxTokens: 16000 });
       const repairedJson = repairCall.content ? extractJsonFromText(repairCall.content) : null;
 
-      if (!repairedJson) {
+      if (repairedJson) {
+        parsedJson = repairedJson;
+      } else {
         steps[1].status = 'failed';
         steps[1].details = 'Model produced non-parseable output after repair attempt.';
         return {
@@ -264,6 +269,7 @@ export class AiRouter {
       steps,
       tokensIn: callResult.tokensIn,
       tokensOut: callResult.tokensOut,
+      costUsd: callResult.costUsd,
       durationMs: callResult.durationMs,
       isDemoMode: false,
     };
@@ -272,61 +278,24 @@ export class AiRouter {
   /**
    * Tests an API key against a provider's endpoint.
    */
-  static async testKey(provider: string, key: string): Promise<{ success: boolean; latencyMs: number; message: string }> {
+  static async testKey(_provider: string, _key: string): Promise<{ success: boolean; latencyMs: number; message: string }> {
+    // Only the server's own ANTHROPIC_API_KEY is tested; keys are never accepted from the browser.
     const startTime = performance.now();
+    if (!isClaudeConfigured()) {
+      return { success: false, latencyMs: 0, message: 'ANTHROPIC_API_KEY is not set on the server.' };
+    }
     try {
-      if (provider === 'gemini' || provider === 'google') {
-        const ai = new GoogleGenAI({ apiKey: key });
-        await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: 'ping',
-          config: { maxOutputTokens: 2 },
-        });
-        const latencyMs = Math.round(performance.now() - startTime);
-        return { success: true, latencyMs, message: `Connected to Google Gemini (${latencyMs}ms)` };
-      }
-
-      if (provider === 'kira-coding' || provider === 'kira' || provider === 'kira-general') {
-        const baseUrl = process.env.KIRA_BASE_URL || 'https://api.kiraai.vn/v1';
-        const resp = await fetch(`${baseUrl}/models`, {
-          headers: { Authorization: `Bearer ${key}` },
-          signal: AbortSignal.timeout(8000),
-        });
-        const latencyMs = Math.round(performance.now() - startTime);
-        if (resp.ok) {
-          return { success: true, latencyMs, message: `Connected to KiraAI (${latencyMs}ms)` };
-        }
-        return { success: false, latencyMs, message: `KiraAI returned HTTP ${resp.status}` };
-      }
-
-      if (provider === 'nemotron-ultra' || provider === 'nvidia') {
-        const resp = await fetch('https://integrate.api.nvidia.com/v1/models', {
-          headers: { Authorization: `Bearer ${key}` },
-          signal: AbortSignal.timeout(8000),
-        });
-        const latencyMs = Math.round(performance.now() - startTime);
-        if (resp.ok) {
-          return { success: true, latencyMs, message: `Connected to NVIDIA NIM (${latencyMs}ms)` };
-        }
-        return { success: false, latencyMs, message: `NVIDIA returned HTTP ${resp.status}` };
-      }
-
-      if (provider === 'openai') {
-        const resp = await fetch('https://api.openai.com/v1/models', {
-          headers: { Authorization: `Bearer ${key}` },
-          signal: AbortSignal.timeout(8000),
-        });
-        const latencyMs = Math.round(performance.now() - startTime);
-        if (resp.ok) {
-          return { success: true, latencyMs, message: `Connected to OpenAI (${latencyMs}ms)` };
-        }
-        return { success: false, latencyMs, message: `OpenAI returned HTTP ${resp.status}` };
-      }
-
-      return { success: true, latencyMs: 20, message: 'Key saved and verified.' };
-    } catch (err: any) {
+      const r = await claudeComplete({
+        model: CLAUDE_MODELS.fast,
+        messages: [{ role: 'user', content: 'Reply with the single word: ok' }],
+        maxTokens: 16,
+        timeoutMs: 15000,
+      });
+      recordSpend(r.costUsd);
       const latencyMs = Math.round(performance.now() - startTime);
-      return { success: false, latencyMs, message: err.message || 'Connection test failed' };
+      return { success: true, latencyMs, message: `Connected to Claude (${r.model}, ${latencyMs}ms)` };
+    } catch (err: any) {
+      return { success: false, latencyMs: Math.round(performance.now() - startTime), message: err.message };
     }
   }
 }

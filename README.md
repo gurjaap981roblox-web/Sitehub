@@ -8,10 +8,10 @@ SiteHub allows users to describe any web application or website in natural langu
 
 ## Architecture Overview
 
-- **Frontend Studio:** React 18, TypeScript, Tailwind CSS, Lucide icons, Vite.
+- **Frontend Studio:** React 19, TypeScript, Tailwind CSS, Lucide icons, Vite.
 - **Visual Canvas:** Responsive live preview across Desktop, Tablet (768px frame), and Mobile (375px frame) with zoom controls, section reordering, real-time prop inspection, and inline AST synchronization.
 - **Bi-Directional Code Studio:** In-browser syntax editor with live tree explorer, component source inspection, direct AST mutation, and AI automated error repair.
-- **AI Routing Engine:** Specialized multi-model routing table with automatic fallback chains across planning, coding, review, micro-edits, vision, and image generation.
+- **AI Engine:** Claude (Anthropic) is the only AI provider. Sonnet 5.5 generates full sites; Haiku 5.5 handles small edits, chat and JSON repair. Without an API key the offline demo engine is used.
 - **Backend API & Server:** Express.js mounted with Vite middleware for local development and standalone production hosting.
 - **Enterprise GitHub Integration:**
   - Real GitHub OAuth with cryptographically secure CSRF state verification.
@@ -63,3 +63,25 @@ npm run build
 ## License & Attribution
 
 Copyright © 2026 SiteHub Platform Inc. All rights reserved.
+
+
+---
+
+## Setup on Render (required environment variables)
+
+Set these in Render → your service → Environment. The server **refuses to start in production** if the first three are missing.
+
+| Variable | Purpose |
+|---|---|
+| `SESSION_SECRET` | Random string, 32+ characters |
+| `TOKEN_ENCRYPTION_KEY` | Random string, 32+ characters (encrypts stored GitHub tokens) |
+| `ADMIN_PASSPHRASE` | Your owner login for the studio |
+| `ANTHROPIC_API_KEY` | Claude API key from console.anthropic.com |
+| `DAILY_BUDGET_USD` | Daily AI spend cap enforced by the server (default `1`) |
+| `NODE_ENV` | `production` |
+
+Security notes:
+- The API key lives only in server environment variables. It is never sent to or accepted from the browser.
+- AI, publishing, secrets and GitHub routes require the owner login; AI routes are rate limited and stop at the daily budget.
+- The daily budget counter is in memory and resets when the server restarts. Also set a monthly spend limit in the Claude Console.
+- A Claude Pro/Max subscription does not include API credits; API usage is billed separately in the Console.

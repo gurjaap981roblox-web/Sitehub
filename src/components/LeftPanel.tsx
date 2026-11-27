@@ -103,11 +103,8 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               className="text-xs bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-neutral-300 focus:outline-none focus:border-indigo-500 font-medium"
             >
               <option value="auto">⚡ Auto (Smart Router)</option>
-              <option value="gemini">Google Gemini 3.8 Flash (High-Speed & Code)</option>
-              <option value="nemotron">Nemotron 3 Ultra (Architecture & Planner)</option>
-              <option value="deepseek">DeepSeek V4.1 Flash (Coding Fast)</option>
-              <option value="glm">GLM 5.1 (Stronger Coding)</option>
-              <option value="general">Kira General Strong</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Full sites, best quality)</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 (Fast & cheap edits)</option>
               <option value="mock">Built-in Mock AI (Free / Offline)</option>
             </select>
           </div>
@@ -137,12 +134,12 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
             <div className="flex gap-2 pt-1">
               <button
                 onClick={() => {
-                  setSelectedModel('glm');
+                  setSelectedModel('claude-sonnet-5-5');
                   onClearLoopWarning();
                 }}
                 className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 rounded font-semibold text-[10px]"
               >
-                Switch to GLM 5.1
+                Switch to Claude Sonnet 5.5
               </button>
               <button
                 onClick={onClearLoopWarning}

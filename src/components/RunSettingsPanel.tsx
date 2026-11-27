@@ -110,7 +110,7 @@ export const SUPPORTED_MODELS: ModelOption[] = [
 ];
 
 export const DEFAULT_RUN_SETTINGS: RunSettings = {
-  model: 'gemini-3.8-flash',
+  model: 'claude-haiku-5-5',
   provider: 'google',
   temperature: 0.7,
   maxOutputTokens: 4096,
@@ -228,15 +228,9 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
               onChange={e => handleModelChange(e.target.value)}
               className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-3 py-2 text-xs text-[#F3F5FA] font-medium appearance-none focus:outline-none focus:border-[#8B9BFF] transition-colors pr-8 cursor-pointer"
             >
-              <optgroup label="Google Gemini">
-                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast & Agentic)</option>
-                <option value="gemini-4-argon">Gemini 4 Argon (Deep Reasoning)</option>
-              </optgroup>
-              <optgroup label="NVIDIA NIM">
-                <option value="nvidia/nemotron-3-ultra">Nemotron 3 Ultra (Audits & Spec)</option>
-              </optgroup>
-              <optgroup label="KiraAI Coding">
-                <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash (Code Engine)</option>
+              <optgroup label="Anthropic Claude">
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Full sites)</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 (Fast & cheap)</option>
               </optgroup>
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-[#737C90] absolute right-3 top-3 pointer-events-none" />

@@ -18,6 +18,9 @@ export interface ServerConfig {
   tokenEncryptionKey: string;
   databaseUrl?: string;
   isGitHubConfigured: boolean;
+  isProduction: boolean;
+  adminPassphrase: string;
+  dailyBudgetUsd: number;
 }
 
 function resolveAppBaseUrl(): string {
@@ -50,15 +53,21 @@ export function getServerConfig(): ServerConfig {
   const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim() || '';
   const githubCallbackUrl = resolveCallbackUrl(appBaseUrl);
 
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  // Public fallbacks are allowed ONLY outside production. In production the server refuses to
+  // start without real secrets (see validateEnvironmentAtStartup).
   const sessionSecret =
     process.env.SESSION_SECRET?.trim() ||
     process.env.APP_ENCRYPTION_KEY?.trim() ||
-    'sitehub-default-dev-session-secret-change-in-production';
+    (isProduction ? '' : 'sitehub-dev-only-session-secret');
 
   const tokenEncryptionKey =
     process.env.TOKEN_ENCRYPTION_KEY?.trim() ||
     process.env.APP_ENCRYPTION_KEY?.trim() ||
-    'sitehub-default-dev-encryption-key-32';
+    (isProduction ? '' : 'sitehub-dev-only-encryption-key-32');
+
+  const parsedBudget = parseFloat(process.env.DAILY_BUDGET_USD || '');
 
   const isGitHubConfigured = Boolean(githubClientId && githubClientSecret);
 
@@ -74,6 +83,9 @@ export function getServerConfig(): ServerConfig {
     tokenEncryptionKey,
     databaseUrl: process.env.DATABASE_URL,
     isGitHubConfigured,
+    isProduction,
+    adminPassphrase: process.env.ADMIN_PASSPHRASE?.trim() || '',
+    dailyBudgetUsd: Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : 1,
   };
 }
 
@@ -84,11 +96,28 @@ export function validateEnvironmentAtStartup(): { valid: boolean; missing: strin
   if (!process.env.GITHUB_CLIENT_ID) missing.push('GITHUB_CLIENT_ID');
   if (!process.env.GITHUB_CLIENT_SECRET) missing.push('GITHUB_CLIENT_SECRET');
 
-  if (!process.env.SESSION_SECRET) {
-    warnings.push('SESSION_SECRET is not set; using fallback key (set this in Render dashboard for production).');
+  const fatal: string[] = [];
+  if (process.env.NODE_ENV === 'production') {
+    if (!process.env.SESSION_SECRET) fatal.push('SESSION_SECRET');
+    if (!process.env.TOKEN_ENCRYPTION_KEY) fatal.push('TOKEN_ENCRYPTION_KEY');
+    if (!process.env.ADMIN_PASSPHRASE) fatal.push('ADMIN_PASSPHRASE');
+    if (fatal.length) {
+      throw new Error(
+        `Refusing to start in production: set ${fatal.join(', ')} in the Render dashboard (Environment).`
+      );
+    }
+    if ((process.env.TOKEN_ENCRYPTION_KEY || '').length < 32) {
+      throw new Error('TOKEN_ENCRYPTION_KEY must be at least 32 characters.');
+    }
+    if ((process.env.SESSION_SECRET || '').length < 32) {
+      throw new Error('SESSION_SECRET must be at least 32 characters.');
+    }
+  } else {
+    if (!process.env.SESSION_SECRET) warnings.push('SESSION_SECRET not set; using a dev-only fallback.');
+    if (!process.env.TOKEN_ENCRYPTION_KEY) warnings.push('TOKEN_ENCRYPTION_KEY not set; using a dev-only fallback.');
   }
-  if (!process.env.TOKEN_ENCRYPTION_KEY) {
-    warnings.push('TOKEN_ENCRYPTION_KEY is not set; using fallback encryption key.');
+  if (!process.env.ANTHROPIC_API_KEY) {
+    warnings.push('ANTHROPIC_API_KEY is not set; AI generation will use the offline demo engine.');
   }
 
   return {
