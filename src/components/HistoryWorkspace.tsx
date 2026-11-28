@@ -18,14 +18,24 @@ import {
   Trash2,
 } from 'lucide-react';
 import { StorageService } from '../lib/storage';
-import { LogEvent, UsageRecord } from '../types/site';
+import { LogEvent, SiteDocument, UsageRecord } from '../types/site';
+import type { SiteVersion } from '../lib/versionHistory';
+import { VersionHistoryPanel } from './VersionHistoryPanel';
 
 interface HistoryWorkspaceProps {
   onReRunPrompt: (prompt: string, model: string) => void;
+  currentSite: SiteDocument;
+  onRestoreVersion: (version: SiteVersion) => void;
+  onSaveVersion: () => void;
+  versionsRefreshKey?: number;
 }
 
 export const HistoryWorkspace: React.FC<HistoryWorkspaceProps> = ({
   onReRunPrompt,
+  currentSite,
+  onRestoreVersion,
+  onSaveVersion,
+  versionsRefreshKey,
 }) => {
   const [usageRecords, setUsageRecords] = useState<UsageRecord[]>(() =>
     StorageService.getUsageRecords()
@@ -113,6 +123,12 @@ export const HistoryWorkspace: React.FC<HistoryWorkspaceProps> = ({
 
       {/* History List Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-4 max-w-4xl mx-auto w-full">
+        <VersionHistoryPanel
+          site={currentSite}
+          onRestore={onRestoreVersion}
+          onSaveVersion={onSaveVersion}
+          refreshKey={versionsRefreshKey}
+        />
         {filteredRecords.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-center text-[#737C90] space-y-2">
             <History className="w-8 h-8 text-[#292E3D]" />

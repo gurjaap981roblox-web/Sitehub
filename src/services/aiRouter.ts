@@ -1,7 +1,7 @@
 /**
  * SiteHub AI Routing & Builder Service
- * Routes across KiraAI General, KiraAI Coding (DeepSeek V4.1 Flash & GLM 5.1), Nemotron 3 Ultra,
- * and high-fidelity Mock AI engine.
+ * Routes work to Claude Sonnet 5.5 (full builds) or Claude Haiku 5.5 (small edits) via the server.
+ * Falls back to the offline demo engine when no server key is configured.
  */
 
 import { LanguageCode, ModelRole, PatchOperation, SiteDocument } from '../types/site';
@@ -22,6 +22,7 @@ export interface GenerationResult {
   steps: GenerationStep[];
   tokensIn: number;
   tokensOut: number;
+  costUsd?: number;
   durationMs: number;
   reviewNotes: string[];
 }
@@ -159,7 +160,13 @@ export class AiRouterService {
       const durationMs = data.durationMs || Math.round(performance.now() - startTime);
       const tokensIn = data.tokensIn || Math.floor(prompt.length * 1.4) + 600;
       const tokensOut = data.tokensOut || Math.floor(JSON.stringify(data.updatedSite).length / 3.5);
-      const costEstimated = tokensIn * 0.0000005 + tokensOut * 0.0000015;
+      const isHaiku = String(data.modelUsed || '').includes('haiku');
+      const costEstimated =
+        typeof data.costUsd === 'number'
+          ? data.costUsd
+          : isHaiku
+            ? (tokensIn * 0.1 + tokensOut * 0.5) / 1_000_000
+            : (tokensIn * 2 + tokensOut * 10) / 1_000_000;
 
       // Record real usage
       StorageService.recordUsage({
@@ -184,6 +191,7 @@ export class AiRouterService {
         steps,
         tokensIn,
         tokensOut,
+        costUsd: costEstimated,
         durationMs,
         reviewNotes: data.reviewNotes || [
           'Checked layout consistency across 375px, 768px, and 1440px viewports',

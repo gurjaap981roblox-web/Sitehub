@@ -126,14 +126,14 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
       suggestedPrompts: 'Suggested Starters',
       modelSelect: 'AI Engine',
       systemInstructions: 'Project System Instructions',
-      autoRouterNote: 'Smart Router selects DeepSeek V4.1 Flash, GLM 5.1, or Nemotron automatically based on the job.',
+      autoRouterNote: 'Smart Router picks Claude Sonnet 5.5 or Haiku 5.5 automatically based on the job.',
       loopWarning: 'Safety Net: Repetitive loop detected. AI paused to protect quality.',
     },
     livePreview: {
       onlineBadge: 'Interactive Live Preview',
       clickToEdit: 'Click any section to inspect or edit props directly',
       emptySite: 'Your blank canvas awaits. Enter a prompt on the left to generate your complete website.',
-      demoBanner: 'Running with Mock AI Provider (Zero API usage). Add KiraAI or Nemotron keys in Secrets to switch to live models.',
+      demoBanner: 'Running with the offline demo engine (no API usage). Ask the owner to set ANTHROPIC_API_KEY on the server to use Claude.',
       honestTestNotice: 'Test Mode: No real financial transactions are executed. Forms and orders are recorded locally.',
     },
     secrets: {
@@ -208,7 +208,7 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
       suggestedPrompts: 'सुझाए गए विचार',
       modelSelect: 'AI इंजन',
       systemInstructions: 'प्रोजेक्ट सिस्टम निर्देश',
-      autoRouterNote: 'स्मार्ट राउटर कार्य के अनुसार DeepSeek V4.1 Flash, GLM 5.1 या Nemotron का चयन करता है।',
+      autoRouterNote: 'स्मार्ट राउटर कार्य के अनुसार Claude Sonnet 5.5 या Haiku 5.5 अपने-आप चुनता है।',
       loopWarning: 'सुरक्षा चेतावनी: लूप का पता चला। गुणवत्ता बनाए रखने हेतु AI को रोका गया।',
     },
     livePreview: {
@@ -290,7 +290,7 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
       suggestedPrompts: 'ਸੁਝਾਏ ਗਏ ਵਿਸ਼ੇ',
       modelSelect: 'AI ਇੰਜਨ',
       systemInstructions: 'ਪ੍ਰੋਜੈਕਟ ਸਿਸਟਮ ਹਦਾਇਤਾਂ',
-      autoRouterNote: 'ਸਮਾਰਟ ਰਾਊਟਰ ਆਪਣੇ-ਆਪ DeepSeek V4.1 Flash, GLM 5.1 ਜਾਂ Nemotron ਚੁਣਦਾ ਹੈ।',
+      autoRouterNote: 'ਸਮਾਰਟ ਰਾਊਟਰ ਕੰਮ ਅਨੁਸਾਰ ਆਪਣੇ-ਆਪ Claude Sonnet 5.5 ਜਾਂ Haiku 5.5 ਚੁਣਦਾ ਹੈ।',
       loopWarning: 'ਸੁਰੱਖਿਆ ਚੇਤਾਵਨੀ: ਲੂਪ ਫੜਿਆ ਗਿਆ। ਵਧੀਆ ਕੁਆਲਿਟੀ ਲਈ AI ਰੋਕਿਆ ਗਿਆ।',
     },
     livePreview: {

@@ -1,3 +1,4 @@
+import { VersionStore, type SiteVersion } from './versionHistory';
 import {
   AppSettings,
   BookingItem,
@@ -241,6 +242,25 @@ export class StorageService {
   static deleteSite(id: string): void {
     const sites = this.getSites().filter(s => s.id !== id);
     this.set(STORAGE_KEYS.SITES, sites);
+    this.versions().removeAll(id);
+  }
+
+  // ---------- Version history ----------
+
+  private static versionStore?: VersionStore;
+
+  static versions(): VersionStore {
+    if (!this.versionStore) {
+      this.versionStore = new VersionStore({
+        getItem: k => localStorage.getItem(k),
+        setItem: (k, v) => localStorage.setItem(k, v),
+      });
+    }
+    return this.versionStore;
+  }
+
+  static getVersions(siteId: string): SiteVersion[] {
+    return this.versions().list(siteId);
   }
 
   static getActiveSiteId(): string {

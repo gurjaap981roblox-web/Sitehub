@@ -23,7 +23,7 @@ import { RunSettings } from '../types/site';
 export interface ModelOption {
   id: string;
   name: string;
-  provider: 'google' | 'nvidia' | 'kira' | 'openai';
+  provider: 'anthropic';
   providerLabel: string;
   description: string;
   contextWindow: string;
@@ -40,70 +40,36 @@ export interface ModelOption {
 
 export const SUPPORTED_MODELS: ModelOption[] = [
   {
-    id: 'gemini-3.8-flash',
-    name: 'Gemini 3.8 Flash',
-    provider: 'google',
-    providerLabel: 'Google Gemini',
-    description: 'Ultra-fast multimodal model optimized for reasoning, agentic coding, and high-speed generation.',
-    contextWindow: '1,048,576 tokens',
-    maxOutputTokens: 8192,
-    modalities: ['Text', 'Code', 'Images', 'Audio'],
-    capabilities: ['Streaming', 'Thinking', 'Search Grounding', 'Structured JSON', 'Tool Calling'],
-    recommendedFor: 'Default model for real-time chat, token streaming, and full website generation',
-    latency: '~240ms TTFT',
-    pricingFact: 'Google GenAI Standard Tier (verified 2026)',
-    isDefault: true,
-    supportsThinking: true,
-    supportsTemperature: true,
-  },
-  {
-    id: 'gemini-4-argon',
-    name: 'Gemini 4 Argon',
-    provider: 'google',
-    providerLabel: 'Google Gemini',
-    description: 'Flagship deep-reasoning foundation model built for multi-file AST architecture, security auditing, and complex engineering.',
-    contextWindow: '2,097,152 tokens',
-    maxOutputTokens: 16384,
-    modalities: ['Text', 'Code', 'Images', 'Video'],
-    capabilities: ['Streaming', 'Extended Thinking', 'Code Execution', 'AST Compilation'],
-    recommendedFor: 'Complex enterprise architectures, deep refactoring, and logic debugging',
-    latency: '~650ms TTFT',
-    pricingFact: 'Google GenAI Paid Tier (verified 2026)',
-    isDefault: false,
-    supportsThinking: true,
-    supportsTemperature: true,
-  },
-  {
-    id: 'nvidia/nemotron-3-ultra',
-    name: 'Nemotron 3 Ultra',
-    provider: 'nvidia',
-    providerLabel: 'NVIDIA NIM',
-    description: 'Enterprise open model with exceptional strict-instruction compliance and accessibility heuristics.',
-    contextWindow: '131,072 tokens',
-    maxOutputTokens: 4096,
-    modalities: ['Text', 'Code'],
-    capabilities: ['Streaming', 'Accessibility Auditing', 'Layout Planning'],
-    recommendedFor: 'Layout review, WCAG compliance checking, and responsive breakpoint testing',
-    latency: '~390ms TTFT',
-    pricingFact: 'NVIDIA NIM Developer API (verified 2026)',
+    id: 'claude-sonnet-5-5',
+    name: 'Claude Sonnet 5.5',
+    provider: 'anthropic',
+    providerLabel: 'Anthropic Claude',
+    description: 'Best balance of speed and quality. Used for full website generation and complex edits.',
+    contextWindow: '1,000,000 tokens',
+    maxOutputTokens: 16000,
+    modalities: ['Text', 'Code', 'Images'],
+    capabilities: ['Streaming', 'Structured JSON', 'Prompt caching'],
+    recommendedFor: 'Generating complete multi-page websites',
+    latency: 'Fast',
+    pricingFact: '$2 / $10 per million input / output tokens',
     isDefault: false,
     supportsThinking: false,
     supportsTemperature: true,
   },
   {
-    id: 'deepseek-v4.1-flash',
-    name: 'DeepSeek V4.1 Flash',
-    provider: 'kira',
-    providerLabel: 'KiraAI / DeepSeek',
-    description: 'Specialized code generation engine tailored for TypeScript, Tailwind CSS, and React component trees.',
-    contextWindow: '128,000 tokens',
-    maxOutputTokens: 8192,
-    modalities: ['Text', 'Code'],
-    capabilities: ['Streaming', 'Code Generation', 'Fast Completion'],
-    recommendedFor: 'Rapid frontend component writing, CSS styling, and snippet generation',
-    latency: '~310ms TTFT',
-    pricingFact: 'KiraAI Developer API (verified 2026)',
-    isDefault: false,
+    id: 'claude-haiku-5-5',
+    name: 'Claude Haiku 5.5',
+    provider: 'anthropic',
+    providerLabel: 'Anthropic Claude',
+    description: 'Very low cost and fast. Used for small edits, chat and JSON repair.',
+    contextWindow: '200,000 tokens',
+    maxOutputTokens: 16000,
+    modalities: ['Text', 'Code', 'Images'],
+    capabilities: ['Streaming', 'Structured JSON', 'Prompt caching'],
+    recommendedFor: 'Small edits and quick chat answers',
+    latency: 'Very fast',
+    pricingFact: '$0.10 / $0.50 per million input / output tokens',
+    isDefault: true,
     supportsThinking: false,
     supportsTemperature: true,
   },
@@ -111,7 +77,7 @@ export const SUPPORTED_MODELS: ModelOption[] = [
 
 export const DEFAULT_RUN_SETTINGS: RunSettings = {
   model: 'claude-haiku-5-5',
-  provider: 'google',
+  provider: 'anthropic',
   temperature: 0.7,
   maxOutputTokens: 4096,
   topP: 0.95,
@@ -334,7 +300,7 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
           </div>
         </div>
 
-        {/* Thinking / Reasoning Mode (For supported Gemini models) */}
+        {/* Thinking / Reasoning Mode (not used by Claude 5.5 models) */}
         {currentModel.supportsThinking && (
           <div className="space-y-2">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]">

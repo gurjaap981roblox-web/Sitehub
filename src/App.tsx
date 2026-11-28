@@ -155,6 +155,33 @@ export default function App() {
     StorageService.saveSite(newSite);
   };
 
+  const [versionsRefreshKey, setVersionsRefreshKey] = useState(0);
+
+  const handleSaveVersion = () => {
+    StorageService.versions().add(activeSite.id, activeSite, { source: 'manual' });
+    setVersionsRefreshKey(k => k + 1);
+    showToast('Version saved');
+  };
+
+  const handleRestoreVersion = (version: { number: number; document: SiteDocument }) => {
+    // Save the current state first so a restore can itself be undone from history.
+    StorageService.versions().add(activeSite.id, activeSite, {
+      source: 'manual',
+      label: `Before restoring #${version.number}`,
+    });
+    const restored: SiteDocument = {
+      ...JSON.parse(JSON.stringify(version.document)),
+      version: (activeSite.version || 1) + 1,
+    };
+    handleUpdateSite(restored);
+    StorageService.versions().add(activeSite.id, restored, {
+      source: 'restore',
+      label: `Restored version #${version.number}`,
+    });
+    setVersionsRefreshKey(k => k + 1);
+    showToast(`Restored version #${version.number}`);
+  };
+
   // Undo / Redo
   const handleUndo = () => {
     if (undoStack.length === 0) return;
@@ -200,7 +227,22 @@ export default function App() {
         }
       );
 
+      // Version history: keep a baseline of the project before its first AI change, then the result.
+      const versionStore = StorageService.versions();
+      if (versionStore.list(activeSite.id).length === 0) {
+        versionStore.add(activeSite.id, activeSite, { source: 'baseline' });
+      }
       handleUpdateSite(result.updatedSite);
+      versionStore.add(result.updatedSite.id, result.updatedSite, {
+        source: 'ai',
+        label: prompt.length > 60 ? `${prompt.slice(0, 57)}...` : prompt,
+        prompt,
+        model: result.modelUsed,
+        tokensIn: result.tokensIn,
+        tokensOut: result.tokensOut,
+        costUsd: result.costUsd,
+      });
+      setVersionsRefreshKey(k => k + 1);
       setLogs(StorageService.getLogs());
       setUsageRecords(StorageService.getUsageRecords());
       showToast(`AI synthesized ${result.patches.length} updates using ${result.modelUsed}`);
@@ -546,6 +588,10 @@ export default function App() {
           {/* History Workspace */}
           {activeTab === 'history' && (
             <HistoryWorkspace
+              currentSite={activeSite}
+              onRestoreVersion={handleRestoreVersion}
+              onSaveVersion={handleSaveVersion}
+              versionsRefreshKey={versionsRefreshKey}
               onReRunPrompt={(prompt, model) => {
                 handleRunPrompt(prompt, model);
                 setActiveTab('build');

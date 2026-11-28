@@ -332,7 +332,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {activeTab === 'providers' && (
               <div className="space-y-4">
                 <p className="text-[11px] text-neutral-400">
-                  All 3 OpenAI-compatible API keys are configured here with independent clients, health monitors, and test buttons.
+                  Claude is the only AI provider. Its API key is set on the server (Render environment) and is never entered in the browser.
                 </p>
 
                 <div className="space-y-3">
@@ -620,10 +620,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 space-y-1">
                       <div className="font-bold text-neutral-200 flex items-center gap-1.5">
                         <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                        <span>Multi-Model AI Router</span>
+                        <span>Claude Model Router</span>
                       </div>
                       <p className="text-[11px] text-neutral-400">
-                        Intelligent routing across DeepSeek V4.1, GLM 5.1, Nemotron 3 Ultra, and Kira AI with automatic fallback chains.
+                        Sonnet 5.5 builds full sites; Haiku 5.5 handles small edits and repairs, with automatic fallback between them.
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 space-y-1">

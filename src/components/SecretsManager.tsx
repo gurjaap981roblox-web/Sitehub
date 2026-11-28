@@ -68,7 +68,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
     setNewSecretName(val);
     const upperSnake = /^[A-Z0-9_]+$/;
     if (val && !upperSnake.test(val)) {
-      setNameError('Secret name must be in UPPER_SNAKE_CASE (e.g. KIRA_API_KEY, GITHUB_TOKEN)');
+      setNameError('Secret name must be in UPPER_SNAKE_CASE (e.g. STRIPE_SECRET_KEY, GITHUB_TOKEN)');
     } else {
       setNameError('');
     }
@@ -116,11 +116,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
     setTestingId(secret.id);
     setTestResult(null);
 
-    let provider = 'google';
-    if (secret.name.includes('NEMOTRON')) provider = 'nemotron';
-    else if (secret.name.includes('KIRA')) provider = 'kira';
-    else if (secret.name.includes('OPENAI')) provider = 'openai';
-    else if (secret.name.includes('DEEPSEEK')) provider = 'deepseek';
+    const provider = 'anthropic'; // Claude is the only AI provider; the server tests its own key
 
     try {
       const resp = await fetch('/api/ai/test-key', {
@@ -406,7 +402,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. KIRA_API_KEY, STRIPE_SECRET_KEY"
+                  placeholder="e.g. STRIPE_SECRET_KEY"
                   value={newSecretName}
                   onChange={e => handleValidateName(e.target.value)}
                   required
@@ -517,7 +513,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
               rows={8}
               value={bulkEnvText}
               onChange={e => setBulkEnvText(e.target.value)}
-              placeholder={`KIRA_API_KEY=sk-...\nKIRA_CODE_API_KEY=sk-...\nNEMOTRON_API_KEY=nvapi-...`}
+              placeholder={`STRIPE_SECRET_KEY=...\nSMTP_PASSWORD=...`}
               className="w-full p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-indigo-500 resize-none"
             />
 

@@ -240,7 +240,7 @@ export const COMPONENT_TEMPLATES: ComponentTemplate[] = [
           },
           {
             question: 'Can I bring my own AI provider API keys?',
-            answer: 'Absolutely. Configure your own Google Gemini, NVIDIA NIM, or OpenAI keys in the Secrets Manager. All credentials are encrypted in local AES storage and never shared.',
+            answer: 'Absolutely. Your AI key stays on the server and is never exposed to visitors. All credentials are encrypted in local AES storage and never shared.',
           },
           {
             question: 'Is multi-language translation supported?',
