@@ -6,27 +6,27 @@
  * (Generated websites in LiveSiteRenderer keep their own colors and do not use these.)
  */
 @theme {
-  /* Surfaces, darkest to lightest */
-  --color-canvas: #06070b;
-  --color-surface: #0c0e14;
-  --color-surface-2: #11141c;
-  --color-surface-3: #171b25;
-  --color-elevated: #1e2330;
+  /* Surfaces, darkest to lightest (deep navy) */
+  --color-canvas: #070814;
+  --color-surface: #0c0e1d;
+  --color-surface-2: #111427;
+  --color-surface-3: #171a31;
+  --color-elevated: #1e2240;
 
   /* Lines */
-  --color-line: #222736;
-  --color-line-strong: #2e3447;
+  --color-line: #1d2140;
+  --color-line-strong: #2a2f55;
 
   /* Text */
-  --color-fg: #f4f6fb;
-  --color-fg-2: #a9b0c2;
-  --color-fg-3: #6d758c;
+  --color-fg: #f3f4fb;
+  --color-fg-2: #a3a8c3;
+  --color-fg-3: #6a7092;
 
-  /* Accent: electric violet to cyan */
-  --color-accent: #7c5cff;
-  --color-accent-strong: #6a46ff;
-  --color-accent-2: #22d3ee;
-  --color-accent-fg: #b4a6ff;
+  /* Accent: electric blue with a violet partner */
+  --color-accent: #4f5bff;
+  --color-accent-strong: #3d48f0;
+  --color-accent-2: #8b5cf6;
+  --color-accent-fg: #9aa2ff;
 
   --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -99,8 +99,8 @@
   /* App backdrop: faint violet/cyan glow behind the chrome */
   .sh-backdrop {
     background:
-      radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, color-mix(in srgb, var(--color-accent-2) 8%, transparent), transparent 60%),
+      radial-gradient(1100px 560px at 30% -15%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 60%),
+      radial-gradient(800px 480px at 105% 20%, color-mix(in srgb, var(--color-accent-2) 10%, transparent), transparent 60%),
       var(--color-canvas);
   }
 
@@ -121,21 +121,21 @@
       0 1px 2px rgb(0 0 0 / 0.4);
   }
 
-  /* Primary action: gradient fill */
+  /* Primary action: solid electric blue with a soft sheen */
   .sh-btn-primary {
-    background: linear-gradient(135deg, var(--color-accent) 0%, #5b8cff 55%, var(--color-accent-2) 130%);
+    background: linear-gradient(180deg, #5a66ff 0%, var(--color-accent) 55%, var(--color-accent-strong) 100%);
     color: #fff;
-    font-weight: 700;
+    font-weight: 600;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 6px 20px -6px color-mix(in srgb, var(--color-accent) 70%, transparent);
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 8px 24px -8px color-mix(in srgb, var(--color-accent) 80%, transparent);
     transition: filter 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   }
   .sh-btn-primary:hover:not(:disabled) {
-    filter: brightness(1.08);
+    filter: brightness(1.1);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 8px 26px -6px color-mix(in srgb, var(--color-accent) 85%, transparent);
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 10px 30px -8px color-mix(in srgb, var(--color-accent) 95%, transparent);
   }
   .sh-btn-primary:active:not(:disabled) {
     transform: translateY(1px);
@@ -143,7 +143,7 @@
 
   /* Gradient text for brand moments */
   .sh-gradient-text {
-    background: linear-gradient(100deg, #fff 0%, var(--color-accent-fg) 45%, var(--color-accent-2) 100%);
+    background: linear-gradient(100deg, #6d78ff 0%, #8f7bff 55%, var(--color-accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

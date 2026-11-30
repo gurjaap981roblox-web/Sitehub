@@ -123,7 +123,7 @@ const LoginGate: React.FC<{ unconfigured: boolean; onLoggedIn: () => void }> = (
 
   return (
     <div className="flex-1 flex items-center justify-center p-6 bg-transparent">
-      <div className={`${card} relative w-full max-w-sm p-7 space-y-5 shadow-[0_30px_80px_-30px_rgb(124_92_255/0.6)]`}>
+      <div className={`${card} relative w-full max-w-sm p-7 space-y-5 shadow-[0_30px_80px_-30px_rgb(79_91_255/0.6)]`}>
         <div aria-hidden className="absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
         <div className="flex flex-col items-center text-center gap-3">
           <div className="w-12 h-12 rounded-2xl sh-btn-primary flex items-center justify-center">

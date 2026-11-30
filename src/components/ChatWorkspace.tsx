@@ -190,7 +190,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                         textareaRef.current?.focus();
                       }
                     }}
-                    className="text-left p-4 sh-card hover:border-accent/50 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgb(124_92_255/0.55)] transition-all duration-200 group flex flex-col justify-between"
+                    className="text-left p-4 sh-card hover:border-accent/50 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgb(79_91_255/0.55)] transition-all duration-200 group flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent/25 to-accent-2/10 border border-accent/25 flex items-center justify-center text-accent-fg group-hover:scale-105 transition-transform">
@@ -339,7 +339,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
       {/* Bottom Fixed Prompt Composer */}
       <div className="p-4 border-t border-line/80 sh-glass shrink-0">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-2">
-          <div className="relative rounded-2xl bg-surface-2/90 border border-line-strong focus-within:border-accent/70 focus-within:shadow-[0_0_0_4px_rgb(124_92_255/0.15),0_20px_50px_-20px_rgb(124_92_255/0.5)] transition-all shadow-2xl p-2.5">
+          <div className="relative rounded-2xl bg-surface-2/90 border border-line-strong focus-within:border-accent/70 focus-within:shadow-[0_0_0_4px_rgb(79_91_255/0.15),0_20px_50px_-20px_rgb(79_91_255/0.5)] transition-all shadow-2xl p-2.5">
             <textarea
               ref={textareaRef}
               rows={3}

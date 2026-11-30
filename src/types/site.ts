@@ -7,6 +7,7 @@ export type LanguageCode = 'en' | 'hi' | 'pa';
 export type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 export type WorkspaceTab =
+  | 'home'
   | 'chat'
   | 'stream'
   | 'media'

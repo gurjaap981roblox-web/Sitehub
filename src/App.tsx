@@ -52,6 +52,7 @@ import { CodeStudio } from './components/CodeStudio';
 import { ConsolePanel } from './components/ConsolePanel';
 import { SecretsManager } from './components/SecretsManager';
 import { ControlPanel } from './components/ControlPanel';
+import { HomeDashboard } from './components/HomeDashboard';
 import { SettingsModal } from './components/SettingsModal';
 import { GitHubModal } from './components/GitHubModal';
 import { PublishModal } from './components/PublishModal';
@@ -81,7 +82,7 @@ export default function App() {
   const [redoStack, setRedoStack] = useState<SiteDocument[]>([]);
 
   // Workspace Navigation & Device Mode
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('build');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('home');
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
 
   // AI Generation State
@@ -458,6 +459,7 @@ export default function App() {
         selectedModel={runSettings.model}
         hasValidApiKey={true}
         onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        onNewProject={handleCreateNewProject}
       />
 
       {/* Main Studio 3-Panel Shell */}
@@ -468,10 +470,24 @@ export default function App() {
           onSelectTab={setActiveTab}
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
+          appName={appName}
+          modelLabel={runSettings.model}
         />
 
         {/* Central Workspace Area */}
-        <div className="flex-1 flex overflow-hidden bg-canvas">
+        <div className="flex-1 flex overflow-hidden">
+          {/* Home dashboard */}
+          {activeTab === 'home' && (
+            <HomeDashboard
+              site={activeSite}
+              templateCount={STARTER_TEMPLATES.length}
+              appName={appName}
+              onOpenTab={setActiveTab}
+              onNewProject={handleCreateNewProject}
+              onOpenDeploy={() => setIsDeployOpen(true)}
+            />
+          )}
+
           {/* Build Mode Sub-Panels (AI Assistant + Canvas) */}
           {activeTab === 'build' && (
             <>
@@ -606,7 +622,7 @@ export default function App() {
         </div>
 
         {/* Right Run Settings Panel (not shown on admin/config pages) */}
-        {activeTab !== 'control' && activeTab !== 'secrets' && (
+        {activeTab !== 'control' && activeTab !== 'secrets' && activeTab !== 'home' && (
           <RunSettingsPanel
             settings={runSettings}
             onChangeSettings={setRunSettings}

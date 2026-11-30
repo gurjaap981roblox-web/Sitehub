@@ -32,6 +32,7 @@ import {
   Undo2,
   Cpu,
   Zap,
+  Plus,
 } from 'lucide-react';
 import { DeviceMode, LanguageCode, SiteDocument, WorkspaceTab } from '../types/site';
 import { STARTER_TEMPLATES } from '../lib/templates';
@@ -58,6 +59,7 @@ interface TopNavProps {
   onSelectLanguage: (lang: LanguageCode) => void;
   onExport: (format: 'zip' | 'html' | 'json') => void;
   onToggleMobileMenu?: () => void;
+  onNewProject?: () => void;
   onToggleMobileAi?: () => void;
   isMobileAiOpen?: boolean;
   isRunSettingsOpen?: boolean;
@@ -87,6 +89,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   onSelectLanguage,
   onExport,
   onToggleMobileMenu,
+  onNewProject,
   onToggleMobileAi,
   isMobileAiOpen,
   isRunSettingsOpen,
@@ -121,7 +124,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
       {/* Left: Brand + Project Switcher + Title */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="flex items-center gap-2 pr-2.5 sm:pr-3 border-r border-line shrink-0">
+        <div className="flex md:hidden items-center gap-2 pr-2.5 sm:pr-3 border-r border-line shrink-0">
           <div className="w-8 h-8 rounded-xl sh-btn-primary flex items-center justify-center shrink-0">
             <div className="flex items-center justify-center">
               <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -204,36 +207,13 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </div>
 
-      {/* Center: Workspace Switcher */}
-      <nav aria-label="Workspaces" className="hidden lg:flex items-center gap-0.5 bg-canvas/70 p-1 rounded-xl border border-line shadow-[inset_0_1px_2px_rgb(0_0_0/0.5)]">
-        {([
-          { id: 'chat', label: 'Chat', icon: Sparkles },
-          { id: 'build', label: 'Build', icon: Palette },
-          { id: 'code', label: 'Code', icon: Code2 },
-          { id: 'stream', label: 'Stream', icon: Zap },
-          { id: 'projects', label: 'Projects', icon: FolderGit2 },
-        ] as const).map(({ id, label, icon: Icon }) => {
-          const active = activeTab === id;
-          return (
-            <button
-              key={id}
-              onClick={() => onSelectTab(id)}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all ${
-                active
-                  ? 'bg-elevated text-fg font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_2px_10px_-2px_rgb(0_0_0/0.6)]'
-                  : 'text-fg-3 font-medium hover:text-fg hover:bg-surface-2'
-              }`}
-            >
-              <Icon className={`w-3.5 h-3.5 ${active ? 'text-accent-fg' : ''}`} />
-              <span>{label}</span>
-              {active && (
-                <span aria-hidden className="absolute -bottom-[5px] left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-gradient-to-r from-accent to-accent-2 shadow-[0_0_10px_rgb(124_92_255/0.9)]" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Center: announcement chip (workspace navigation lives in the sidebar) */}
+      <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2/80 border border-line text-[11px] text-fg-2 whitespace-nowrap min-w-0">
+        <Sparkles className="w-3.5 h-3.5 text-accent-fg" />
+        <span>
+          Websites built <span className="text-accent-fg font-semibold">with Claude</span> in one prompt
+        </span>
+      </div>
 
       {/* Right: Device Modes, History, GitHub, Deploy & Settings */}
       <div className="flex items-center gap-2">
@@ -413,10 +393,21 @@ export const TopNav: React.FC<TopNavProps> = ({
           <span className="truncate max-w-[110px]">{selectedModel}</span>
         </button>
 
+        {/* New Project */}
+        {onNewProject && (
+          <button
+            onClick={onNewProject}
+            className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg sh-btn-primary text-xs items-center gap-1.5 shrink-0 whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Project</span>
+          </button>
+        )}
+
         {/* Deploy & Publish Button */}
         <button
           onClick={onOpenDeploy}
-          className="px-3.5 py-1.5 rounded-lg sh-btn-primary text-xs flex items-center gap-1.5 shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-surface-3 hover:bg-elevated border border-line-strong text-fg text-xs font-medium flex items-center gap-1.5 shrink-0"
         >
           <Rocket className="w-3.5 h-3.5" />
           <span className="hidden xs:inline">{t.actions.deploy}</span>
