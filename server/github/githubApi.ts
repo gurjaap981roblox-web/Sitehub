@@ -4,7 +4,7 @@
  * and Git Data API atomic commit synchronization with path sanitization and secret filtering.
  */
 
-import { getServerConfig } from '../config';
+import { getServerConfig } from '../config.js';
 
 const GITHUB_API_BASE = 'https://api.github.com';
 const GITHUB_OAUTH_TOKEN_URL = 'https://github.com/login/oauth/access_token';

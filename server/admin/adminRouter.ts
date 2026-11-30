@@ -16,13 +16,13 @@ import {
   recordFailedLogin,
   requireAdmin,
   verifyAdminToken,
-} from './adminAuth';
-import { isVaultField, secretsVault, VAULT_FIELDS } from './secretsVault';
-import { aiUsageStats } from './aiRateLimit';
-import { AiRouter } from '../ai/router';
-import { AiProviderRegistry } from '../ai/providers';
-import { getServerConfig } from '../config';
-import { checkDatabaseHealth } from '../storage/postgres';
+} from './adminAuth.js';
+import { isVaultField, secretsVault, VAULT_FIELDS } from './secretsVault.js';
+import { aiUsageStats } from './aiRateLimit.js';
+import { AiRouter } from '../ai/router.js';
+import { AiProviderRegistry } from '../ai/providers.js';
+import { getServerConfig } from '../config.js';
+import { checkDatabaseHealth } from '../storage/postgres.js';
 
 export const adminRouter = Router();
 

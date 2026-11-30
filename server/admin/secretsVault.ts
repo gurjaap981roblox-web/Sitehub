@@ -14,7 +14,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { databaseProvider, ensureDatabaseReady, getPostgresPool, Pool } from '../storage/postgres';
+import { databaseProvider, ensureDatabaseReady, getPostgresPool, Pool } from '../storage/postgres.js';
 
 export type VaultEntryKind = 'secret' | 'setting';
 

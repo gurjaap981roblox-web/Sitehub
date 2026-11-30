@@ -4,8 +4,8 @@
  * Deployments, and Audit Logs. Supports PostgreSQL and atomic file storage seamlessly.
  */
 
-import { getPostgresPool } from './postgres';
-import { DatabaseStore, GitHubConnectionRecord, RepoAssociationRecord, SessionRecord, SyncHistoryRecord } from './db';
+import { getPostgresPool } from './postgres.js';
+import { DatabaseStore, GitHubConnectionRecord, RepoAssociationRecord, SessionRecord, SyncHistoryRecord } from './db.js';
 
 export interface ProjectRecord {
   id: string;

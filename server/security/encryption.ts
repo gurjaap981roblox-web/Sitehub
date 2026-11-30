@@ -5,7 +5,7 @@
  */
 
 import crypto from 'crypto';
-import { getServerConfig } from '../config';
+import { getServerConfig } from '../config.js';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12; // 96 bits for GCM

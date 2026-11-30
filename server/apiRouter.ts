@@ -5,24 +5,24 @@
  */
 
 import { Request, Response, Router } from 'express';
-import { getServerConfig } from './config';
+import { getServerConfig } from './config.js';
 import {
   decryptToken,
   encryptToken,
   generateOAuthState,
   generateSessionId,
   redactSecrets,
-} from './security/encryption';
-import { SessionRecord } from './storage/db';
-import { repository } from './storage/repository';
-import { ensureDatabaseReady } from './storage/postgres';
-import { GitHubApiClient, validateRepoName } from './github/githubApi';
-import { AiService } from './ai/aiService';
-import { AiRouter } from './ai/router';
-import { supabaseStore } from './storage/supabaseStore';
-import { secretsVault } from './admin/secretsVault';
-import { aiRateLimit } from './admin/aiRateLimit';
-import { adminRouter } from './admin/adminRouter';
+} from './security/encryption.js';
+import { SessionRecord } from './storage/db.js';
+import { repository } from './storage/repository.js';
+import { ensureDatabaseReady } from './storage/postgres.js';
+import { GitHubApiClient, validateRepoName } from './github/githubApi.js';
+import { AiService } from './ai/aiService.js';
+import { AiRouter } from './ai/router.js';
+import { supabaseStore } from './storage/supabaseStore.js';
+import { secretsVault } from './admin/secretsVault.js';
+import { aiRateLimit } from './admin/aiRateLimit.js';
+import { adminRouter } from './admin/adminRouter.js';
 
 export const apiRouter = Router();
 

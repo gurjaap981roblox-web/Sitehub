@@ -8,7 +8,7 @@
  */
 
 import { Pool as NeonPool } from '@neondatabase/serverless';
-import { getServerConfig } from '../config';
+import { getServerConfig } from '../config.js';
 
 export interface Pool {
   query: (text: string, params?: any[]) => Promise<{ rows: any[] }>;

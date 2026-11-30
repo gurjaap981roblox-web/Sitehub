@@ -13,7 +13,7 @@ import {
   SectionDocument,
   SiteDocument,
   ThemeConfig,
-} from '../../src/types/site';
+} from '../../src/types/site.js';
 
 export interface ClassificationResult {
   category: string;

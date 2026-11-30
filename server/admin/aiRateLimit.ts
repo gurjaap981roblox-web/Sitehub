@@ -5,7 +5,7 @@
  */
 
 import { NextFunction, Request, Response } from 'express';
-import { clientIp } from './adminAuth';
+import { clientIp } from './adminAuth.js';
 
 const WINDOW_MS = 60 * 60 * 1000;
 const hits = new Map<string, number[]>();

@@ -4,7 +4,7 @@
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { ensureDatabaseReady, getPostgresPool } from './postgres';
+import { ensureDatabaseReady, getPostgresPool } from './postgres.js';
 
 /** Returns the Neon pool once tables exist, else null. */
 async function neon() {

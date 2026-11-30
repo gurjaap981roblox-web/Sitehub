@@ -34,7 +34,14 @@ function resolveAppBaseUrl(): string {
   if (process.env.RENDER_EXTERNAL_URL) {
     return process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '');
   }
-  // 4. Default fallback
+  // 4. Vercel: stable production domain, else this deployment's URL
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/+$/, '')}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.replace(/\/+$/, '')}`;
+  }
+  // 5. Default fallback
   return 'https://sitehub-lnuh.onrender.com';
 }
 

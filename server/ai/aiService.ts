@@ -5,9 +5,9 @@
  */
 
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import { AiProviderRegistry } from './providers';
-import { PatchOperation, SiteDocument } from '../../src/types/site';
-import { UniversalEngine } from './universalEngine';
+import { AiProviderRegistry } from './providers.js';
+import { PatchOperation, SiteDocument } from '../../src/types/site.js';
+import { UniversalEngine } from './universalEngine.js';
 
 export interface ChatMessageItem {
   role: 'user' | 'assistant' | 'system';

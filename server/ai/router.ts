@@ -4,12 +4,12 @@
  */
 
 import { GoogleGenAI } from '@google/genai';
-import { AiProviderRegistry, LlmMessage } from './providers';
-import { extractJsonFromText } from './json';
-import { SiteDocumentSchema, SurgicalPatchSchema } from './schemas';
-import { FULL_SITE_SYNTHESIS_SYSTEM_PROMPT, SURGICAL_PATCH_SYSTEM_PROMPT } from './prompts';
-import { UniversalEngine } from './universalEngine';
-import { SiteDocument } from '../../src/types/site';
+import { AiProviderRegistry, LlmMessage } from './providers.js';
+import { extractJsonFromText } from './json.js';
+import { SiteDocumentSchema, SurgicalPatchSchema } from './schemas.js';
+import { FULL_SITE_SYNTHESIS_SYSTEM_PROMPT, SURGICAL_PATCH_SYSTEM_PROMPT } from './prompts.js';
+import { UniversalEngine } from './universalEngine.js';
+import { SiteDocument } from '../../src/types/site.js';
 
 export interface GenerationProgressStep {
   step: string;
