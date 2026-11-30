@@ -86,6 +86,9 @@ export function validateEnvironmentAtStartup(): { valid: boolean; missing: strin
   const missing: string[] = [];
   const warnings: string[] = [];
 
+  if (!process.env.DATABASE_URL) {
+    warnings.push('DATABASE_URL is not set; using local file storage. Set a Neon connection string for persistent data.');
+  }
   if (!process.env.ANTHROPIC_API_KEY) {
     warnings.push('ANTHROPIC_API_KEY is not set; AI generation will fail until a Claude API key is added.');
   }

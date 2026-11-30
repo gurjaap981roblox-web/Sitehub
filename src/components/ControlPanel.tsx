@@ -37,7 +37,8 @@ interface SecretStatus {
 
 interface Overview {
   server: { host: string; node: string; mode: string; appBaseUrl: string; uptimeSeconds: number; time: string };
-  vault: { backend: 'supabase' | 'file'; persistent: boolean; encryptionReady: boolean; lastError: string | null };
+  vault: { backend: 'neon' | 'postgres' | 'file'; persistent: boolean; encryptionReady: boolean; lastError: string | null };
+  database: { driver: 'postgres' | 'file'; provider?: string; connected: boolean; latencyMs?: number; error?: string };
   checks: { id: string; label: string; ok: boolean; hint: string }[];
   secrets: SecretStatus[];
   settings: {
@@ -441,10 +442,16 @@ export const ControlPanel: React.FC = () => {
                 },
                 {
                   icon: Database,
-                  label: 'Key storage',
-                  value: o.vault.backend === 'supabase' ? 'Supabase' : 'Local file',
-                  sub: o.vault.persistent ? 'Persistent' : 'Not persistent on this host',
-                  warn: !o.vault.persistent,
+                  label: 'Database',
+                  value:
+                    o.database.driver === 'file'
+                      ? 'Local file'
+                      : `${o.database.provider === 'neon' ? 'Neon' : 'Postgres'} ${o.database.connected && !o.database.error ? 'connected' : 'error'}`,
+                  sub:
+                    o.database.driver === 'file'
+                      ? o.vault.persistent ? 'No DATABASE_URL set' : 'Not persistent on this host'
+                      : o.database.error || `${o.database.latencyMs ?? '?'} ms ping`,
+                  warn: o.database.driver === 'file' || !o.database.connected || Boolean(o.database.error),
                 },
                 { icon: Activity, label: 'AI requests (1h)', value: String(o.usage.requestsLastHour), sub: `${o.usage.visitorsLastHour} visitors · limit ${o.usage.limitPerHour}/h each` },
               ].map(t => (

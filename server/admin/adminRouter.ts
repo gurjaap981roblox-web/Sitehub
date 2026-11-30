@@ -22,6 +22,7 @@ import { aiUsageStats } from './aiRateLimit';
 import { AiRouter } from '../ai/router';
 import { AiProviderRegistry } from '../ai/providers';
 import { getServerConfig } from '../config';
+import { checkDatabaseHealth } from '../storage/postgres';
 
 export const adminRouter = Router();
 
@@ -70,6 +71,7 @@ adminRouter.use(requireAdmin);
 adminRouter.get('/overview', async (req, res) => {
   await secretsVault.refresh(true);
   const config = getServerConfig();
+  const database = await checkDatabaseHealth();
   const entries = secretsVault.status();
   const env = (name: string) => Boolean(process.env[name]?.trim());
   res.json({
@@ -82,6 +84,7 @@ adminRouter.get('/overview', async (req, res) => {
       uptimeSeconds: Math.round(process.uptime()),
       time: new Date().toISOString(),
     },
+    database,
     vault: {
       backend: secretsVault.backendName,
       persistent: secretsVault.isPersistent,
@@ -93,7 +96,14 @@ adminRouter.get('/overview', async (req, res) => {
       { id: 'admin', label: 'Admin password', ok: true, hint: '' },
       { id: 'encryption', label: 'Encryption key (TOKEN_ENCRYPTION_KEY)', ok: env('TOKEN_ENCRYPTION_KEY') || env('SECRETS_ENCRYPTION_KEY'), hint: 'Set it on the host so saved keys and GitHub tokens survive restarts.' },
       { id: 'session', label: 'Session secret (SESSION_SECRET)', ok: env('SESSION_SECRET'), hint: 'Set it on the host so logins survive restarts.' },
-      { id: 'storage', label: 'Persistent key storage', ok: secretsVault.isPersistent, hint: 'Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the host.' },
+      {
+        id: 'database',
+        label: 'Neon database (DATABASE_URL)',
+        ok: database.driver === 'postgres' && database.connected && !database.error,
+        hint: database.driver === 'file'
+          ? 'Set DATABASE_URL to your Neon connection string so keys, logins and site data persist.'
+          : `Database error: ${database.error || 'not connected'}`,
+      },
       { id: 'github', label: 'GitHub OAuth', ok: config.isGitHubConfigured, hint: 'Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable Save to GitHub.' },
     ],
     secrets: entries.filter(e => e.kind === 'secret'),

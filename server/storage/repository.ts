@@ -4,7 +4,7 @@
  * Deployments, and Audit Logs. Supports PostgreSQL and atomic file storage seamlessly.
  */
 
-import { getPostgresPool, runMigrations } from './postgres';
+import { getPostgresPool } from './postgres';
 import { DatabaseStore, GitHubConnectionRecord, RepoAssociationRecord, SessionRecord, SyncHistoryRecord } from './db';
 
 export interface ProjectRecord {
@@ -47,10 +47,6 @@ class UniversalRepository {
 
   constructor() {
     this.fileDb = DatabaseStore.getInstance();
-    // Initialize PostgreSQL migrations in the background if pool is available
-    runMigrations().catch(err => {
-      console.warn('[Repository Init Note] PostgreSQL migrations skipped or running in file mode:', err.message);
-    });
   }
 
   // --- SESSIONS ---
@@ -70,8 +66,8 @@ class UniversalRepository {
             lastActiveAt: row.last_active_at.toISOString(),
           };
         }
-      } catch (err) {
-        // Fallback to file store on error
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.getSession(sessionId);
@@ -91,8 +87,8 @@ class UniversalRepository {
           'INSERT INTO sitehub_sessions (id, user_id, created_at, last_active_at) VALUES ($1, $2, $3, $4)',
           [sessionId, userId, now, now]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.createSession(sessionId, userId);
@@ -107,8 +103,8 @@ class UniversalRepository {
           'UPDATE sitehub_sessions SET oauth_state = $1, oauth_state_expires_at = $2 WHERE id = $3',
           [state, expiry, sessionId]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     this.fileDb.setOAuthState(sessionId, state, expiresInMs);
@@ -143,8 +139,8 @@ class UniversalRepository {
           }
           return { valid: false };
         }
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.verifyAndConsumeOAuthState(state);
@@ -179,8 +175,8 @@ class UniversalRepository {
             conn.updatedAt,
           ]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     this.fileDb.saveGitHubConnection(conn);
@@ -207,8 +203,8 @@ class UniversalRepository {
             updatedAt: row.updated_at.toISOString(),
           };
         }
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.getGitHubConnection(userId);
@@ -219,8 +215,8 @@ class UniversalRepository {
     if (pool) {
       try {
         await pool.query('DELETE FROM sitehub_github_connections WHERE user_id = $1', [userId]);
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.deleteGitHubConnection(userId);
@@ -255,8 +251,8 @@ class UniversalRepository {
             project.updatedAt,
           ]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     // Also save in atomic local cache
@@ -283,8 +279,8 @@ class UniversalRepository {
             updatedAt: row.updated_at.toISOString(),
           };
         }
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.getProject(projectId);
@@ -312,8 +308,8 @@ class UniversalRepository {
             record.createdAt,
           ]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     this.fileDb.saveRepoAssociation(record);
@@ -338,8 +334,8 @@ class UniversalRepository {
             record.timestamp,
           ]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     this.fileDb.addSyncHistory(record);
@@ -368,8 +364,8 @@ class UniversalRepository {
           status: row.status as 'success' | 'failed',
           timestamp: row.created_at.toISOString(),
         }));
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.getSyncHistory(repoFullName);
@@ -395,8 +391,8 @@ class UniversalRepository {
             deploy.createdAt,
           ]
         );
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     this.fileDb.recordDeployment(deploy);
@@ -421,8 +417,8 @@ class UniversalRepository {
           errorMessage: row.error_message,
           createdAt: row.created_at.toISOString(),
         }));
-      } catch (err) {
-        // Fallback
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Query failed, using local fallback:', err?.message);
       }
     }
     return this.fileDb.getDeployments(siteId);

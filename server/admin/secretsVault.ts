@@ -3,8 +3,8 @@
  *
  * Stores API keys and AI settings that the owner sets from the Control Panel.
  * Values are encrypted with AES-256-GCM before they leave the process, and saved to
- * Supabase (table `app_secrets`, service-role only) or, without Supabase, to a local
- * JSON file in DATA_DIR.
+ * Neon Postgres (table `sitehub_app_secrets`, via DATABASE_URL) or, without a database,
+ * to a local JSON file in DATA_DIR.
  *
  * Saved values are applied on top of process.env, so every existing code path that
  * reads process.env.ANTHROPIC_API_KEY etc. picks them up without changes. Removing a
@@ -14,7 +14,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { databaseProvider, ensureDatabaseReady, getPostgresPool, Pool } from '../storage/postgres';
 
 export type VaultEntryKind = 'secret' | 'setting';
 
@@ -99,32 +99,48 @@ function mask(value: string): string {
 }
 
 interface VaultBackend {
-  readonly name: 'supabase' | 'file';
+  readonly name: 'neon' | 'postgres' | 'file';
   readonly persistent: boolean;
   list(): Promise<StoredRecord[]>;
   upsert(record: StoredRecord): Promise<void>;
   remove(name: string): Promise<void>;
 }
 
-class SupabaseBackend implements VaultBackend {
-  readonly name = 'supabase' as const;
+class PostgresBackend implements VaultBackend {
+  readonly name: 'neon' | 'postgres';
   readonly persistent = true;
-  constructor(private client: SupabaseClient) {}
+  constructor(provider: 'neon' | 'postgres') {
+    this.name = provider;
+  }
+
+  private get pool(): Pool {
+    const p = getPostgresPool();
+    if (!p) throw new Error('DATABASE_URL is not set.');
+    return p;
+  }
+
+  private async ready(): Promise<void> {
+    if (!(await ensureDatabaseReady())) throw new Error('Database is not reachable. Check DATABASE_URL.');
+  }
 
   async list(): Promise<StoredRecord[]> {
-    const { data, error } = await this.client.from('app_secrets').select('name, ciphertext, last4, updated_at');
-    if (error) throw new Error(`Supabase app_secrets read failed: ${error.message}`);
-    return (data || []) as StoredRecord[];
+    await this.ready();
+    const { rows } = await this.pool.query('SELECT name, ciphertext, last4, updated_at FROM sitehub_app_secrets');
+    return rows.map(r => ({ ...r, updated_at: new Date(r.updated_at).toISOString() }));
   }
 
   async upsert(record: StoredRecord): Promise<void> {
-    const { error } = await this.client.from('app_secrets').upsert([record], { onConflict: 'name' });
-    if (error) throw new Error(`Supabase app_secrets write failed: ${error.message}`);
+    await this.ready();
+    await this.pool.query(
+      `INSERT INTO sitehub_app_secrets (name, ciphertext, last4, updated_at) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (name) DO UPDATE SET ciphertext = EXCLUDED.ciphertext, last4 = EXCLUDED.last4, updated_at = EXCLUDED.updated_at`,
+      [record.name, record.ciphertext, record.last4, record.updated_at]
+    );
   }
 
   async remove(name: string): Promise<void> {
-    const { error } = await this.client.from('app_secrets').delete().eq('name', name);
-    if (error) throw new Error(`Supabase app_secrets delete failed: ${error.message}`);
+    await this.ready();
+    await this.pool.query('DELETE FROM sitehub_app_secrets WHERE name = $1', [name]);
   }
 }
 
@@ -174,11 +190,8 @@ class FileBackend implements VaultBackend {
 }
 
 function createBackend(): VaultBackend {
-  const url = process.env.SUPABASE_URL?.trim();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (url && serviceKey) {
-    return new SupabaseBackend(createClient(url, serviceKey, { auth: { persistSession: false } }));
-  }
+  const provider = databaseProvider();
+  if (provider) return new PostgresBackend(provider);
   return new FileBackend();
 }
 
