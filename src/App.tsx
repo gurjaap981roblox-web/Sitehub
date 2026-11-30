@@ -51,6 +51,7 @@ import { VisualCanvas } from './components/VisualCanvas';
 import { CodeStudio } from './components/CodeStudio';
 import { ConsolePanel } from './components/ConsolePanel';
 import { SecretsManager } from './components/SecretsManager';
+import { ControlPanel } from './components/ControlPanel';
 import { SettingsModal } from './components/SettingsModal';
 import { GitHubModal } from './components/GitHubModal';
 import { PublishModal } from './components/PublishModal';
@@ -578,8 +579,12 @@ export default function App() {
               secrets={secrets}
               onUpdateSecrets={setSecrets}
               appName={appName}
+              onOpenControlPanel={() => setActiveTab('control')}
             />
           )}
+
+          {/* Control Panel (owner-only server keys & settings) */}
+          {activeTab === 'control' && <ControlPanel />}
 
           {/* Settings Workspace */}
           {activeTab === 'settings' && (
@@ -600,14 +605,16 @@ export default function App() {
           )}
         </div>
 
-        {/* Right Run Settings Panel */}
-        <RunSettingsPanel
-          settings={runSettings}
-          onChangeSettings={setRunSettings}
-          isOpen={isRunSettingsOpen}
-          onToggleOpen={() => setIsRunSettingsOpen(!isRunSettingsOpen)}
-          estimatedPromptTokens={Math.floor(activeSite.name.length * 1.5) + 300}
-        />
+        {/* Right Run Settings Panel (not shown on admin/config pages) */}
+        {activeTab !== 'control' && activeTab !== 'secrets' && (
+          <RunSettingsPanel
+            settings={runSettings}
+            onChangeSettings={setRunSettings}
+            isOpen={isRunSettingsOpen}
+            onToggleOpen={() => setIsRunSettingsOpen(!isRunSettingsOpen)}
+            estimatedPromptTokens={Math.floor(activeSite.name.length * 1.5) + 300}
+          />
+        )}
       </div>
 
       {/* Settings Modal (when opened from top gear button) */}

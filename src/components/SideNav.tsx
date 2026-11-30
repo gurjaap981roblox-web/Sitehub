@@ -11,6 +11,7 @@ import {
   FolderGit2,
   HelpCircle,
   ImagePlus,
+  Gauge,
   KeyRound,
   Layout,
   MessageSquareCode,
@@ -54,7 +55,8 @@ export const SideNav: React.FC<SideNavProps> = ({
     label: string;
     icon: React.ElementType;
   }[] = [
-    { id: 'secrets', label: 'API Keys & Secrets', icon: KeyRound },
+    { id: 'control', label: 'Control Panel', icon: Gauge },
+    { id: 'secrets', label: 'Browser API Keys', icon: KeyRound },
     { id: 'settings', label: 'Studio Settings', icon: Settings },
   ];
 

@@ -32,12 +32,14 @@ interface SecretsManagerProps {
   secrets: SecretItem[];
   onUpdateSecrets: (secrets: SecretItem[]) => void;
   appName?: string;
+  onOpenControlPanel?: () => void;
 }
 
 export const SecretsManager: React.FC<SecretsManagerProps> = ({
   secrets,
   onUpdateSecrets,
   appName = 'SiteHub',
+  onOpenControlPanel,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -231,6 +233,22 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-neutral-950 p-6 overflow-y-auto text-xs">
       <div className="max-w-6xl w-full mx-auto space-y-6">
+        {/* Server vs browser keys */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-[#8B9BFF]/30 bg-[#8B9BFF]/10">
+          <p className="text-[11px] text-neutral-300 leading-relaxed">
+            Keys on this page are saved <strong className="text-white">only in this browser</strong>. To save keys once on the
+            server for every device and visitor, use the Control Panel.
+          </p>
+          {onOpenControlPanel && (
+            <button
+              onClick={onOpenControlPanel}
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#8B9BFF] text-black text-[11px] font-bold"
+            >
+              Open Control Panel
+            </button>
+          )}
+        </div>
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
           <div>

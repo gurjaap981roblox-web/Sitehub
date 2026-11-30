@@ -15,6 +15,7 @@ export type WorkspaceTab =
   | 'history'
   | 'projects'
   | 'secrets'
+  | 'control'
   | 'settings';
 
 export interface RunSettings {
