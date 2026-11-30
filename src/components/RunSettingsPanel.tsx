@@ -224,9 +224,9 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
       <button
         onClick={onToggleOpen}
         title="Open Run Settings"
-        className="hidden md:flex flex-col items-center gap-1.5 py-3 px-1.5 bg-[#0F1118] border-l border-[#292E3D] hover:bg-[#191D29] text-[#A1A8B8] hover:text-[#F3F5FA] transition-colors select-none text-[11px] font-medium"
+        className="hidden md:flex flex-col items-center gap-1.5 py-3 px-1.5 bg-surface border-l border-line hover:bg-surface-3 text-fg-2 hover:text-fg transition-colors select-none text-[11px] font-medium"
       >
-        <Sliders className="w-4 h-4 text-[#8B9BFF]" />
+        <Sliders className="w-4 h-4 text-accent-fg" />
         <span className="[writing-mode:vertical-rl] tracking-wider uppercase text-[10px] font-mono">
           Run Settings
         </span>
@@ -235,27 +235,27 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
   }
 
   return (
-    <aside className="w-80 shrink-0 bg-[#0F1118] border-l border-[#292E3D] flex flex-col h-full overflow-hidden select-none z-20">
+    <aside className="hidden md:flex w-80 shrink-0 sh-glass border-l border-line/80 flex-col h-full overflow-hidden select-none z-20">
       {/* Panel Header */}
-      <div className="h-12 px-4 border-b border-[#292E3D] flex items-center justify-between shrink-0 bg-[#131620]">
+      <div className="h-12 px-4 border-b border-line/80 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[#8B9BFF]" />
-          <h2 className="text-xs font-bold tracking-tight uppercase text-[#F3F5FA]">
-            Run Settings
+          <Sliders className="w-4 h-4 text-accent-fg" />
+          <h2 className="font-display text-sm font-bold text-fg">
+            Run settings
           </h2>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={handleResetDefaults}
             title="Reset to defaults"
-            className="p-1 rounded hover:bg-[#202536] text-[#737C90] hover:text-[#A1A8B8] transition-colors"
+            className="p-1 rounded hover:bg-elevated text-fg-3 hover:text-fg-2 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onToggleOpen}
             title="Collapse settings"
-            className="p-1 rounded hover:bg-[#202536] text-[#737C90] hover:text-[#A1A8B8] transition-colors"
+            className="p-1 rounded hover:bg-elevated text-fg-3 hover:text-fg-2 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -263,16 +263,16 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
       </div>
 
       {/* Scrollable Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs text-[#A1A8B8]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs text-fg-2">
         {/* Model Selector Section */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]">
+            <label className="sh-label">
               Model
             </label>
             <button
               onClick={() => setShowModelInfo(!showModelInfo)}
-              className="text-[10px] text-[#8B9BFF] hover:underline flex items-center gap-1"
+              className="text-[10px] text-accent-fg hover:underline flex items-center gap-1"
             >
               <Info className="w-3 h-3" />
               <span>{showModelInfo ? 'Hide specs' : 'Specs'}</span>
@@ -283,7 +283,7 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
             <select
               value={settings.model}
               onChange={e => handleModelChange(e.target.value)}
-              className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-3 py-2 text-xs text-[#F3F5FA] font-medium appearance-none focus:outline-none focus:border-[#8B9BFF] transition-colors pr-8 cursor-pointer"
+              className="w-full bg-surface-2 border border-line rounded-lg px-3 py-2 text-xs text-fg font-medium appearance-none focus:outline-none focus:border-accent transition-colors pr-8 cursor-pointer"
             >
               <optgroup label="Anthropic Claude">
                 <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Default · Fast & Capable)</option>
@@ -297,40 +297,40 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                 <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
               </optgroup>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#737C90] absolute right-3 top-3 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-fg-3 absolute right-3 top-3 pointer-events-none" />
           </div>
 
           {/* Model Information Card */}
           {showModelInfo && (
-            <div className="p-3 bg-[#131620] border border-[#292E3D] rounded-xl space-y-2 text-[11px] animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#292E3D]/60 pb-1.5">
-                <span className="font-bold text-[#F3F5FA]">{currentModel.name}</span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#191D29] text-[#8B9BFF]">
+            <div className="p-3 bg-surface-2 border border-line rounded-xl space-y-2 text-[11px] animate-in fade-in duration-150">
+              <div className="flex items-center justify-between border-b border-line/60 pb-1.5">
+                <span className="font-bold text-fg">{currentModel.name}</span>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-3 text-accent-fg">
                   {currentModel.providerLabel}
                 </span>
               </div>
-              <p className="text-[10px] text-[#A1A8B8] leading-relaxed">
+              <p className="text-[10px] text-fg-2 leading-relaxed">
                 {currentModel.description}
               </p>
               <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px] font-mono">
                 <div>
-                  <span className="text-[#737C90]">Context: </span>
-                  <span className="text-[#F3F5FA]">{currentModel.contextWindow}</span>
+                  <span className="text-fg-3">Context: </span>
+                  <span className="text-fg">{currentModel.contextWindow}</span>
                 </div>
                 <div>
-                  <span className="text-[#737C90]">Max Out: </span>
-                  <span className="text-[#F3F5FA]">{currentModel.maxOutputTokens.toLocaleString()} tok</span>
+                  <span className="text-fg-3">Max Out: </span>
+                  <span className="text-fg">{currentModel.maxOutputTokens.toLocaleString()} tok</span>
                 </div>
                 <div>
-                  <span className="text-[#737C90]">Latency: </span>
-                  <span className="text-[#F3F5FA]">{currentModel.latency}</span>
+                  <span className="text-fg-3">Latency: </span>
+                  <span className="text-fg">{currentModel.latency}</span>
                 </div>
                 <div>
-                  <span className="text-[#737C90]">Provider: </span>
-                  <span className="text-[#F3F5FA]">{currentModel.legacy ? 'Legacy' : 'Primary'}</span>
+                  <span className="text-fg-3">Provider: </span>
+                  <span className="text-fg">{currentModel.legacy ? 'Legacy' : 'Primary'}</span>
                 </div>
               </div>
-              <div className="text-[9px] text-[#737C90] pt-1 border-t border-[#292E3D]/60">
+              <div className="text-[9px] text-fg-3 pt-1 border-t border-line/60">
                 {currentModel.pricingFact}
               </div>
             </div>
@@ -341,13 +341,13 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
         {currentModel.supportsTemperature && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA] flex items-center gap-1.5">
+            <label className="sh-label flex items-center gap-1.5">
               <span>Temperature</span>
-              <span className="font-normal font-mono text-[#737C90] lowercase text-[10px]">
+              <span className="font-normal font-mono text-fg-3 lowercase text-[10px]">
                 (creativity)
               </span>
             </label>
-            <span className="font-mono text-xs font-semibold text-[#8B9BFF]">
+            <span className="font-mono text-xs font-semibold text-accent-fg">
               {settings.temperature.toFixed(2)}
             </span>
           </div>
@@ -360,9 +360,9 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
             onChange={e =>
               onChangeSettings({ ...settings, temperature: parseFloat(e.target.value) })
             }
-            className="w-full accent-[#8B9BFF] cursor-pointer"
+            className="w-full accent-accent cursor-pointer"
           />
-          <div className="flex justify-between text-[9px] font-mono text-[#737C90]">
+          <div className="flex justify-between text-[9px] font-mono text-fg-3">
             <span>0.0 (Precise)</span>
             <span>1.0 (Balanced)</span>
             <span>2.0 (Creative)</span>
@@ -373,10 +373,10 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
         {/* Token Limits */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]">
+            <label className="sh-label">
               Max Output Tokens
             </label>
-            <span className="font-mono text-xs font-semibold text-[#8B9BFF]">
+            <span className="font-mono text-xs font-semibold text-accent-fg">
               {settings.maxOutputTokens}
             </span>
           </div>
@@ -392,9 +392,9 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                 maxOutputTokens: parseInt(e.target.value, 10),
               })
             }
-            className="w-full accent-[#8B9BFF] cursor-pointer"
+            className="w-full accent-accent cursor-pointer"
           />
-          <div className="flex justify-between text-[9px] font-mono text-[#737C90]">
+          <div className="flex justify-between text-[9px] font-mono text-fg-3">
             <span>Est. Prompt: ~{estimatedPromptTokens} tok</span>
             <span>Limit: {currentModel.maxOutputTokens}</span>
           </div>
@@ -403,10 +403,10 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
         {/* Thinking / Effort (Claude: adaptive thinking, depth set by effort) */}
         {currentModel.supportsThinking && (
           <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]">
+            <label className="sh-label">
               {currentModel.provider === 'anthropic' ? 'Effort' : 'Reasoning & Thinking'}
             </label>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-[#131620] border border-[#292E3D] rounded-lg">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-surface-2 border border-line rounded-lg">
               {(currentModel.provider === 'anthropic'
                 ? (['low', 'medium', 'high', 'max'] as const)
                 : (['none', 'low', 'medium', 'high'] as const)
@@ -416,8 +416,8 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                   onClick={() => onChangeSettings({ ...settings, thinkingLevel: level })}
                   className={`py-1 text-[10px] font-medium uppercase rounded transition-colors ${
                     settings.thinkingLevel === level
-                      ? 'bg-[#8B9BFF] text-black font-bold'
-                      : 'text-[#737C90] hover:text-[#F3F5FA]'
+                      ? 'sh-btn-primary font-bold'
+                      : 'text-fg-3 hover:text-fg'
                   }`}
                 >
                   {level}
@@ -428,28 +428,28 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
         )}
 
         {/* Tools Section */}
-        <div className="border-t border-[#292E3D] pt-4 space-y-3">
+        <div className="border-t border-line pt-4 space-y-3">
           <button
             onClick={() => setIsToolsOpen(!isToolsOpen)}
-            className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]"
+            className="w-full flex items-center justify-between sh-label"
           >
             <div className="flex items-center gap-1.5">
-              <Wrench className="w-3.5 h-3.5 text-[#8B9BFF]" />
+              <Wrench className="w-3.5 h-3.5 text-accent-fg" />
               <span>Tools & Grounding</span>
             </div>
             {isToolsOpen ? (
-              <ChevronDown className="w-3.5 h-3.5 text-[#737C90]" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-3" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-[#737C90]" />
+              <ChevronRight className="w-3.5 h-3.5 text-fg-3" />
             )}
           </button>
 
           {isToolsOpen && (
             <div className="space-y-2.5 pt-1">
-              <label className="flex items-center justify-between p-2 rounded-lg bg-[#131620] border border-[#292E3D] cursor-pointer hover:border-[#8B9BFF]/40 transition-colors">
+              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-2 border border-line cursor-pointer hover:border-accent/40 transition-colors">
                 <div>
-                  <div className="text-[11px] font-medium text-[#F3F5FA]">Structured JSON</div>
-                  <div className="text-[9px] text-[#737C90]">Strict AST schema output</div>
+                  <div className="text-[11px] font-medium text-fg">Structured JSON</div>
+                  <div className="text-[9px] text-fg-3">Strict AST schema output</div>
                 </div>
                 <input
                   type="checkbox"
@@ -460,14 +460,14 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                       tools: { ...settings.tools, structuredOutput: e.target.checked },
                     })
                   }
-                  className="accent-[#8B9BFF] cursor-pointer w-4 h-4"
+                  className="accent-accent cursor-pointer w-4 h-4"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-2 rounded-lg bg-[#131620] border border-[#292E3D] cursor-pointer hover:border-[#8B9BFF]/40 transition-colors">
+              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-2 border border-line cursor-pointer hover:border-accent/40 transition-colors">
                 <div>
-                  <div className="text-[11px] font-medium text-[#F3F5FA]">Code Execution</div>
-                  <div className="text-[9px] text-[#737C90]">Sandbox verification</div>
+                  <div className="text-[11px] font-medium text-fg">Code Execution</div>
+                  <div className="text-[9px] text-fg-3">Sandbox verification</div>
                 </div>
                 <input
                   type="checkbox"
@@ -478,14 +478,14 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                       tools: { ...settings.tools, codeExecution: e.target.checked },
                     })
                   }
-                  className="accent-[#8B9BFF] cursor-pointer w-4 h-4"
+                  className="accent-accent cursor-pointer w-4 h-4"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-2 rounded-lg bg-[#131620] border border-[#292E3D] cursor-pointer hover:border-[#8B9BFF]/40 transition-colors">
+              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-2 border border-line cursor-pointer hover:border-accent/40 transition-colors">
                 <div>
-                  <div className="text-[11px] font-medium text-[#F3F5FA]">Web Search</div>
-                  <div className="text-[9px] text-[#737C90]">Google Search grounding</div>
+                  <div className="text-[11px] font-medium text-fg">Web Search</div>
+                  <div className="text-[9px] text-fg-3">Google Search grounding</div>
                 </div>
                 <input
                   type="checkbox"
@@ -496,7 +496,7 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                       tools: { ...settings.tools, webSearch: e.target.checked },
                     })
                   }
-                  className="accent-[#8B9BFF] cursor-pointer w-4 h-4"
+                  className="accent-accent cursor-pointer w-4 h-4"
                 />
               </label>
             </div>
@@ -504,26 +504,26 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
         </div>
 
         {/* System Instructions & Advanced */}
-        <div className="border-t border-[#292E3D] pt-4 space-y-3">
+        <div className="border-t border-line pt-4 space-y-3">
           <button
             onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-            className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]"
+            className="w-full flex items-center justify-between sh-label"
           >
             <div className="flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-[#8B9BFF]" />
+              <Cpu className="w-3.5 h-3.5 text-accent-fg" />
               <span>System & Advanced</span>
             </div>
             {isAdvancedOpen ? (
-              <ChevronDown className="w-3.5 h-3.5 text-[#737C90]" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-3" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-[#737C90]" />
+              <ChevronRight className="w-3.5 h-3.5 text-fg-3" />
             )}
           </button>
 
           {isAdvancedOpen && (
             <div className="space-y-3 pt-1">
               <div>
-                <label className="text-[10px] font-bold text-[#F3F5FA] block mb-1">
+                <label className="text-[10px] font-bold text-fg block mb-1">
                   System Instructions
                 </label>
                 <textarea
@@ -536,13 +536,13 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                     })
                   }
                   placeholder="Define role, tone, architecture rules..."
-                  className="w-full bg-[#131620] border border-[#292E3D] rounded-lg p-2.5 text-[11px] text-[#F3F5FA] placeholder-[#737C90] resize-y focus:outline-none focus:border-[#8B9BFF]"
+                  className="w-full bg-surface-2 border border-line rounded-lg p-2.5 text-[11px] text-fg placeholder-fg-3 resize-y focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-bold text-[#F3F5FA] block mb-1">
+                  <label className="text-[10px] font-bold text-fg block mb-1">
                     Top-P
                   </label>
                   <input
@@ -557,11 +557,11 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                         topP: parseFloat(e.target.value) || 0.95,
                       })
                     }
-                    className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-2 py-1.5 text-xs text-[#F3F5FA] font-mono focus:outline-none focus:border-[#8B9BFF]"
+                    className="w-full bg-surface-2 border border-line rounded-lg px-2 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-accent"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#F3F5FA] block mb-1">
+                  <label className="text-[10px] font-bold text-fg block mb-1">
                     Top-K
                   </label>
                   <input
@@ -576,7 +576,7 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                         topK: parseInt(e.target.value, 10) || 40,
                       })
                     }
-                    className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-2 py-1.5 text-xs text-[#F3F5FA] font-mono focus:outline-none focus:border-[#8B9BFF]"
+                    className="w-full bg-surface-2 border border-line rounded-lg px-2 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-accent"
                   />
                 </div>
               </div>

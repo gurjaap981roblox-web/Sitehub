@@ -129,29 +129,29 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
     elapsedSeconds > 0 ? (tokensReceived / elapsedSeconds).toFixed(1) : '0.0';
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D12] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full overflow-hidden select-none">
       {/* Stream Workspace Header */}
-      <div className="h-12 px-6 border-b border-[#292E3D] flex items-center justify-between shrink-0 bg-[#0F1118]/80 backdrop-blur-md">
+      <div className="h-12 px-6 border-b border-line flex items-center justify-between shrink-0 bg-surface/80 backdrop-blur-md">
         <div className="flex items-center gap-2 text-xs">
-          <Zap className="w-4 h-4 text-[#8B9BFF]" />
-          <span className="font-bold text-[#F3F5FA]">Real-Time Token Streamer</span>
-          <span className="text-[#737C90]">·</span>
-          <span className="text-[#A1A8B8] font-mono text-[11px]">{runSettings.model}</span>
+          <Zap className="w-4 h-4 text-accent-fg" />
+          <span className="font-bold text-fg">Real-Time Token Streamer</span>
+          <span className="text-fg-3">·</span>
+          <span className="text-fg-2 font-mono text-[11px]">{runSettings.model}</span>
         </div>
 
         {/* Live Stream Telemetry Metrics */}
-        <div className="flex items-center gap-4 text-xs font-mono text-[#A1A8B8]">
+        <div className="flex items-center gap-4 text-xs font-mono text-fg-2">
           <div className="flex items-center gap-1.5">
-            <Activity className={`w-3.5 h-3.5 ${isStreaming ? 'text-emerald-400 animate-pulse' : 'text-[#737C90]'}`} />
+            <Activity className={`w-3.5 h-3.5 ${isStreaming ? 'text-emerald-400 animate-pulse' : 'text-fg-3'}`} />
             <span>{tokensPerSec} tok/s</span>
           </div>
           <div>
-            <span className="text-[#737C90]">Received: </span>
-            <span className="text-[#F3F5FA] font-bold">{tokensReceived}</span>
+            <span className="text-fg-3">Received: </span>
+            <span className="text-fg font-bold">{tokensReceived}</span>
           </div>
           <div>
-            <span className="text-[#737C90]">Time: </span>
-            <span className="text-[#F3F5FA]">{elapsedSeconds.toFixed(1)}s</span>
+            <span className="text-fg-3">Time: </span>
+            <span className="text-fg">{elapsedSeconds.toFixed(1)}s</span>
           </div>
         </div>
       </div>
@@ -159,10 +159,10 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-5 max-w-4xl mx-auto w-full">
         {/* Stream Prompt Input Card */}
-        <div className="p-4 rounded-2xl bg-[#131620] border border-[#292E3D] space-y-3 shadow-xl">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA] flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-surface-2 border border-line space-y-3 shadow-xl">
+          <label className="sh-label flex items-center justify-between">
             <span>Streaming Prompt Specification</span>
-            <span className="font-mono text-[#8B9BFF] text-[10px] lowercase font-normal">
+            <span className="font-mono text-accent-fg text-[10px] lowercase font-normal">
               SSE progressive generation
             </span>
           </label>
@@ -171,10 +171,10 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
             value={streamPrompt}
             onChange={e => setStreamPrompt(e.target.value)}
             disabled={isStreaming}
-            className="w-full bg-[#0B0D12] border border-[#292E3D] rounded-xl p-3 text-xs text-[#F3F5FA] placeholder-[#737C90] resize-none focus:outline-none focus:border-[#8B9BFF]"
+            className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-fg placeholder-fg-3 resize-none focus:outline-none focus:border-accent"
           />
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[10px] text-[#737C90]">
+            <span className="text-[10px] text-fg-3">
               Tokens stream into the client progressively as the model generates them.
             </span>
             <div className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
               ) : (
                 <button
                   onClick={startStream}
-                  className="px-4 py-1.5 rounded-lg bg-[#8B9BFF] hover:bg-[#A5B4FC] text-black font-semibold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-[#8B9BFF]/20"
+                  className="px-4 py-1.5 rounded-lg sh-btn-primary font-semibold text-xs flex items-center gap-1.5 transition-all"
                 >
                   <Play className="w-3 h-3 fill-current" />
                   <span>Stream Response</span>
@@ -200,8 +200,8 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
         </div>
 
         {/* Live Streaming Terminal / Output Buffer */}
-        <div className="rounded-2xl bg-[#0F1118] border border-[#292E3D] shadow-2xl overflow-hidden flex flex-col min-h-[380px]">
-          <div className="h-10 px-4 bg-[#131620] border-b border-[#292E3D] flex items-center justify-between text-xs text-[#A1A8B8]">
+        <div className="rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden flex flex-col min-h-[380px]">
+          <div className="h-10 px-4 bg-surface-2 border-b border-line flex items-center justify-between text-xs text-fg-2">
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
               <span>LIVE TOKEN BUFFER</span>
@@ -210,7 +210,7 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCopy}
-                  className="flex items-center gap-1 text-[11px] text-[#A1A8B8] hover:text-[#F3F5FA] px-2 py-0.5 rounded hover:bg-[#191D29]"
+                  className="flex items-center gap-1 text-[11px] text-fg-2 hover:text-fg px-2 py-0.5 rounded hover:bg-surface-3"
                 >
                   {copied ? (
                     <>
@@ -227,7 +227,7 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
                 {onApplyToProject && (
                   <button
                     onClick={() => onApplyToProject(streamOutput)}
-                    className="flex items-center gap-1 text-[11px] text-[#8B9BFF] hover:underline px-2 py-0.5"
+                    className="flex items-center gap-1 text-[11px] text-accent-fg hover:underline px-2 py-0.5"
                   >
                     <ExternalLink className="w-3 h-3" />
                     <span>Apply to Site</span>
@@ -237,17 +237,17 @@ export const StreamWorkspace: React.FC<StreamWorkspaceProps> = ({
             )}
           </div>
 
-          <div className="flex-1 p-5 overflow-y-auto font-mono text-xs text-[#F3F5FA] leading-relaxed whitespace-pre-wrap selection:bg-[#8B9BFF] selection:text-black">
+          <div className="flex-1 p-5 overflow-y-auto font-mono text-xs text-fg leading-relaxed whitespace-pre-wrap selection:bg-accent selection:text-white">
             {streamOutput ? (
               <>
                 {streamOutput}
                 {isStreaming && (
-                  <span className="inline-block w-2 h-4 bg-[#8B9BFF] ml-1 animate-pulse align-middle" />
+                  <span className="inline-block w-2 h-4 bg-accent ml-1 animate-pulse align-middle" />
                 )}
               </>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-[#737C90] py-16 space-y-2">
-                <Zap className="w-8 h-8 text-[#292E3D]" />
+              <div className="h-full flex flex-col items-center justify-center text-center text-fg-3 py-16 space-y-2">
+                <Zap className="w-8 h-8 text-line" />
                 <p>Click "Stream Response" above to initiate real-time token streaming.</p>
               </div>
             )}

@@ -150,7 +150,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
       case 'HelpCircle':
         return <HelpCircle className="w-4 h-4 text-sky-400" />;
       case 'Layout':
-        return <Layout className="w-4 h-4 text-indigo-400" />;
+        return <Layout className="w-4 h-4 text-accent-fg" />;
       case 'Grid':
         return <Grid className="w-4 h-4 text-purple-400" />;
       case 'Mail':
@@ -164,7 +164,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
       case 'TrendingUp':
         return <TrendingUp className="w-4 h-4 text-cyan-400" />;
       default:
-        return <Boxes className="w-4 h-4 text-indigo-400" />;
+        return <Boxes className="w-4 h-4 text-accent-fg" />;
     }
   };
 
@@ -173,75 +173,75 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
     switch (category) {
       case 'pricing':
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1 flex items-center justify-between gap-1">
-            <div className="flex-1 h-full bg-neutral-900 rounded flex flex-col justify-center items-center px-1">
-              <div className="w-4 h-1 bg-neutral-700 rounded-full mb-0.5"></div>
-              <div className="w-3 h-1.5 bg-neutral-600 rounded-sm"></div>
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1 flex items-center justify-between gap-1">
+            <div className="flex-1 h-full bg-surface rounded flex flex-col justify-center items-center px-1">
+              <div className="w-4 h-1 bg-elevated rounded-full mb-0.5"></div>
+              <div className="w-3 h-1.5 bg-line-strong rounded-sm"></div>
             </div>
-            <div className="flex-1 h-full bg-indigo-950/40 border border-indigo-500/40 rounded flex flex-col justify-center items-center px-1">
-              <div className="w-5 h-1 bg-indigo-400 rounded-full mb-0.5"></div>
-              <div className="w-4 h-1.5 bg-indigo-500 rounded-sm"></div>
+            <div className="flex-1 h-full bg-accent/40 border border-accent/40 rounded flex flex-col justify-center items-center px-1">
+              <div className="w-5 h-1 bg-accent rounded-full mb-0.5"></div>
+              <div className="w-4 h-1.5 bg-accent rounded-sm"></div>
             </div>
-            <div className="flex-1 h-full bg-neutral-900 rounded flex flex-col justify-center items-center px-1">
-              <div className="w-4 h-1 bg-neutral-700 rounded-full mb-0.5"></div>
-              <div className="w-3 h-1.5 bg-neutral-600 rounded-sm"></div>
+            <div className="flex-1 h-full bg-surface rounded flex flex-col justify-center items-center px-1">
+              <div className="w-4 h-1 bg-elevated rounded-full mb-0.5"></div>
+              <div className="w-3 h-1.5 bg-line-strong rounded-sm"></div>
             </div>
           </div>
         );
       case 'social-proof':
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1.5 flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-full bg-neutral-800 flex items-center justify-center shrink-0 border border-neutral-700">
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1.5 flex items-center gap-1.5">
+            <div className="w-6 h-6 rounded-full bg-surface-3 flex items-center justify-center shrink-0 border border-line-strong">
               <div className="w-2 h-2 rounded-full bg-amber-400"></div>
             </div>
             <div className="flex-1 space-y-1">
-              <div className="w-full h-1.5 bg-neutral-700 rounded-full"></div>
-              <div className="w-2/3 h-1 bg-neutral-800 rounded-full"></div>
+              <div className="w-full h-1.5 bg-elevated rounded-full"></div>
+              <div className="w-2/3 h-1 bg-surface-3 rounded-full"></div>
             </div>
           </div>
         );
       case 'faq':
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1.5 flex flex-col justify-between">
-            <div className="flex items-center justify-between px-1 py-0.5 bg-neutral-900 rounded text-[8px] text-neutral-400">
-              <span className="w-16 h-1 bg-neutral-700 rounded-full"></span>
-              <span className="text-neutral-500 font-mono">+</span>
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between px-1 py-0.5 bg-surface rounded text-[8px] text-fg-2">
+              <span className="w-16 h-1 bg-elevated rounded-full"></span>
+              <span className="text-fg-3 font-mono">+</span>
             </div>
-            <div className="flex items-center justify-between px-1 py-0.5 bg-neutral-900 rounded text-[8px] text-neutral-400">
-              <span className="w-12 h-1 bg-neutral-700 rounded-full"></span>
-              <span className="text-neutral-500 font-mono">+</span>
+            <div className="flex items-center justify-between px-1 py-0.5 bg-surface rounded text-[8px] text-fg-2">
+              <span className="w-12 h-1 bg-elevated rounded-full"></span>
+              <span className="text-fg-3 font-mono">+</span>
             </div>
           </div>
         );
       case 'hero':
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1.5 flex flex-col items-center justify-center space-y-1 text-center">
-            <div className="w-20 h-1.5 bg-indigo-400/80 rounded-full"></div>
-            <div className="w-28 h-1 bg-neutral-700 rounded-full"></div>
-            <div className="w-10 h-2 bg-indigo-600 rounded text-[7px] text-white"></div>
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1.5 flex flex-col items-center justify-center space-y-1 text-center">
+            <div className="w-20 h-1.5 bg-accent/80 rounded-full"></div>
+            <div className="w-28 h-1 bg-elevated rounded-full"></div>
+            <div className="w-10 h-2 sh-btn-primary rounded text-[7px] text-white"></div>
           </div>
         );
       case 'features':
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1 flex items-center gap-1">
-            <div className="flex-1 h-full bg-neutral-900 rounded flex flex-col justify-center items-center p-1">
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1 flex items-center gap-1">
+            <div className="flex-1 h-full bg-surface rounded flex flex-col justify-center items-center p-1">
               <div className="w-2.5 h-2.5 rounded bg-purple-500/30 mb-0.5"></div>
-              <div className="w-4 h-1 bg-neutral-700 rounded-full"></div>
+              <div className="w-4 h-1 bg-elevated rounded-full"></div>
             </div>
-            <div className="flex-1 h-full bg-neutral-900 rounded flex flex-col justify-center items-center p-1">
+            <div className="flex-1 h-full bg-surface rounded flex flex-col justify-center items-center p-1">
               <div className="w-2.5 h-2.5 rounded bg-purple-500/30 mb-0.5"></div>
-              <div className="w-4 h-1 bg-neutral-700 rounded-full"></div>
+              <div className="w-4 h-1 bg-elevated rounded-full"></div>
             </div>
-            <div className="flex-1 h-full bg-neutral-900 rounded flex flex-col justify-center items-center p-1">
+            <div className="flex-1 h-full bg-surface rounded flex flex-col justify-center items-center p-1">
               <div className="w-2.5 h-2.5 rounded bg-purple-500/30 mb-0.5"></div>
-              <div className="w-4 h-1 bg-neutral-700 rounded-full"></div>
+              <div className="w-4 h-1 bg-elevated rounded-full"></div>
             </div>
           </div>
         );
       default:
         return (
-          <div className="h-10 w-full bg-neutral-950/80 rounded border border-neutral-800/80 p-1.5 flex items-center justify-center">
-            <div className="w-full h-2 bg-neutral-800 rounded"></div>
+          <div className="h-10 w-full bg-canvas/80 rounded border border-line/80 p-1.5 flex items-center justify-center">
+            <div className="w-full h-2 bg-surface-3 rounded"></div>
           </div>
         );
     }
@@ -251,20 +251,20 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
 
   return (
     <aside
-      className="w-80 lg:w-88 bg-[#0F1118] border-r border-[#292E3D] flex flex-col shrink-0 h-full overflow-hidden text-xs z-30 transition-all duration-200 select-none shadow-2xl"
+      className="w-80 lg:w-88 bg-surface border-r border-line flex flex-col shrink-0 h-full overflow-hidden text-xs z-30 transition-all duration-200 select-none shadow-2xl"
       aria-label="Component Library Drawer"
     >
       {/* Top Header */}
-      <div className="p-3.5 border-b border-[#292E3D] bg-[#131620] flex items-center justify-between">
+      <div className="p-3.5 border-b border-line bg-surface-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+          <div className="w-6 h-6 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-fg">
             <Boxes className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h2 className="font-bold text-xs text-[#F3F5FA] tracking-wide">
+            <h2 className="font-bold text-xs text-fg tracking-wide">
               Component Library
             </h2>
-            <p className="text-[10px] text-[#A1A8B8]">
+            <p className="text-[10px] text-fg-2">
               Pre-built AI building blocks
             </p>
           </div>
@@ -272,7 +272,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
 
         <button
           onClick={onClose}
-          className="p-1 rounded-md text-[#737C90] hover:text-[#F3F5FA] hover:bg-[#202536] transition-colors"
+          className="p-1 rounded-md text-fg-3 hover:text-fg hover:bg-elevated transition-colors"
           title="Close Drawer"
         >
           <X className="w-4 h-4" />
@@ -280,19 +280,19 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
       </div>
 
       {/* Segmented Mode Tabs: AI Components vs Site Structure */}
-      <div className="p-2 border-b border-[#292E3D] bg-[#0F1118]">
-        <div className="grid grid-cols-2 p-0.5 rounded-lg bg-[#0B0D12] border border-[#292E3D]">
+      <div className="p-2 border-b border-line bg-surface">
+        <div className="grid grid-cols-2 p-0.5 rounded-lg bg-canvas border border-line">
           <button
             onClick={() => setActiveTab('library')}
             className={`py-1.5 px-2 rounded-md font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all ${
               activeTab === 'library'
-                ? 'bg-[#191D29] text-[#F3F5FA] shadow-sm border border-[#292E3D]'
-                : 'text-[#A1A8B8] hover:text-[#F3F5FA]'
+                ? 'bg-surface-3 text-fg shadow-sm border border-line'
+                : 'text-fg-2 hover:text-fg'
             }`}
           >
-            <Sparkles className="w-3 h-3 text-indigo-400" />
+            <Sparkles className="w-3 h-3 text-accent-fg" />
             <span>AI Components</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded text-[9px] bg-neutral-800 text-neutral-400 font-mono">
+            <span className="ml-1 px-1.5 py-0.2 rounded text-[9px] bg-surface-3 text-fg-2 font-mono">
               {COMPONENT_TEMPLATES.length}
             </span>
           </button>
@@ -301,13 +301,13 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
             onClick={() => setActiveTab('outline')}
             className={`py-1.5 px-2 rounded-md font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all ${
               activeTab === 'outline'
-                ? 'bg-[#191D29] text-[#F3F5FA] shadow-sm border border-[#292E3D]'
-                : 'text-[#A1A8B8] hover:text-[#F3F5FA]'
+                ? 'bg-surface-3 text-fg shadow-sm border border-line'
+                : 'text-fg-2 hover:text-fg'
             }`}
           >
-            <Layers className="w-3 h-3 text-indigo-400" />
+            <Layers className="w-3 h-3 text-accent-fg" />
             <span>Site Structure</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded text-[9px] bg-neutral-800 text-neutral-400 font-mono">
+            <span className="ml-1 px-1.5 py-0.2 rounded text-[9px] bg-surface-3 text-fg-2 font-mono">
               {activePage?.sections.length || 0}
             </span>
           </button>
@@ -318,20 +318,20 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
       {activeTab === 'library' && (
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Search Box */}
-          <div className="p-2.5 border-b border-[#292E3D] bg-[#0F1118]">
+          <div className="p-2.5 border-b border-line bg-surface">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#737C90]" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-3" />
               <input
                 type="text"
                 placeholder="Search components (pricing, FAQ, hero...)"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0B0D12] border border-[#292E3D] text-[#F3F5FA] placeholder-[#737C90] text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-canvas border border-line text-fg placeholder-fg-3 text-xs focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-2 text-[#737C90] hover:text-[#F3F5FA]"
+                  className="absolute right-2 top-2 text-fg-3 hover:text-fg"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -346,8 +346,8 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-2.5 py-1 rounded-md text-[10px] font-medium whitespace-nowrap transition-colors ${
                     selectedCategory === cat.id
-                      ? 'bg-indigo-600 text-white font-semibold'
-                      : 'bg-[#191D29] text-[#A1A8B8] hover:text-[#F3F5FA] hover:bg-[#202536]'
+                      ? 'sh-btn-primary text-white font-semibold'
+                      : 'bg-surface-3 text-fg-2 hover:text-fg hover:bg-elevated'
                   }`}
                 >
                   {cat.label}
@@ -357,12 +357,12 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
           </div>
 
           {/* Drag & Drop Guidance Banner */}
-          <div className="px-3 py-1.5 bg-indigo-950/20 border-b border-indigo-900/30 flex items-center justify-between text-[10px] text-indigo-300">
+          <div className="px-3 py-1.5 bg-accent/20 border-b border-accent/30 flex items-center justify-between text-[10px] text-accent-fg">
             <span className="flex items-center gap-1">
-              <GripVertical className="w-3 h-3 text-indigo-400" />
+              <GripVertical className="w-3 h-3 text-accent-fg" />
               <span>Drag card into canvas or click + to add</span>
             </span>
-            <span className="text-[9px] text-indigo-400 font-mono">
+            <span className="text-[9px] text-accent-fg font-mono">
               {filteredTemplates.length} ready
             </span>
           </div>
@@ -370,15 +370,15 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
           {/* Component List */}
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
             {filteredTemplates.length === 0 ? (
-              <div className="py-12 text-center text-[#737C90] space-y-2">
-                <Boxes className="w-8 h-8 mx-auto stroke-[1.5] text-[#292E3D]" />
+              <div className="py-12 text-center text-fg-3 space-y-2">
+                <Boxes className="w-8 h-8 mx-auto stroke-[1.5] text-line" />
                 <p className="text-xs">No components match "{searchQuery}"</p>
                 <button
                   onClick={() => {
                     setSearchQuery('');
                     setSelectedCategory('all');
                   }}
-                  className="text-xs text-indigo-400 hover:underline"
+                  className="text-xs text-accent-fg hover:underline"
                 >
                   Reset filters
                 </button>
@@ -404,36 +404,36 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                     setDraggedTemplateId(null);
                     if (onDragEndComponent) onDragEndComponent();
                   }}
-                  className={`group rounded-xl border bg-[#131620] p-3 transition-all cursor-grab active:cursor-grabbing hover:bg-[#191D29] hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-950/20 ${
+                  className={`group rounded-xl border bg-surface-2 p-3 transition-all cursor-grab active:cursor-grabbing hover:bg-surface-3 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/20 ${
                     draggedTemplateId === template.id
-                      ? 'opacity-40 border-dashed border-indigo-500'
-                      : 'border-[#292E3D]'
+                      ? 'opacity-40 border-dashed border-accent'
+                      : 'border-line'
                   }`}
                 >
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-[#0B0D12] border border-[#292E3D] group-hover:border-indigo-500/30">
+                      <div className="p-1.5 rounded-lg bg-canvas border border-line group-hover:border-accent/30">
                         {renderTemplateIcon(template.iconName)}
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-bold text-xs text-[#F3F5FA] group-hover:text-indigo-300 transition-colors">
+                          <h3 className="font-bold text-xs text-fg group-hover:text-accent-fg transition-colors">
                             {template.name}
                           </h3>
                           {template.badge && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-accent/20 text-accent-fg border border-accent/30">
                               {template.badge}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-[#A1A8B8]">
+                        <span className="text-[10px] text-fg-2">
                           {template.categoryLabel}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 text-[#737C90] group-hover:text-indigo-400">
+                    <div className="flex items-center gap-1 text-fg-3 group-hover:text-accent-fg">
                       <GripVertical className="w-3.5 h-3.5 cursor-grab" />
                     </div>
                   </div>
@@ -444,19 +444,19 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                   </div>
 
                   {/* Description */}
-                  <p className="text-[11px] text-[#A1A8B8] leading-relaxed line-clamp-2 mb-2.5">
+                  <p className="text-[11px] text-fg-2 leading-relaxed line-clamp-2 mb-2.5">
                     {template.description}
                   </p>
 
                   {/* Card Actions Footer */}
-                  <div className="pt-2 border-t border-[#292E3D] flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono text-[#737C90] truncate max-w-[150px]">
+                  <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono text-fg-3 truncate max-w-[150px]">
                       {template.previewSnippet}
                     </span>
 
                     <button
                       onClick={() => handleInsertComponent(template)}
-                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] flex items-center gap-1 shadow-sm transition-transform active:scale-95"
+                      className="px-2.5 py-1 rounded-lg sh-btn-primary text-white font-semibold text-[11px] flex items-center gap-1 shadow-sm transition-transform active:scale-95"
                       title="Insert into page"
                     >
                       <Plus className="w-3 h-3" />
@@ -473,16 +473,16 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
       {/* TAB 2: SITE STRUCTURE / SECTION OUTLINE WITH DRAG REORDERING */}
       {activeTab === 'outline' && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-2.5 border-b border-[#292E3D] bg-[#0F1118] flex items-center justify-between">
+          <div className="p-2.5 border-b border-line bg-surface flex items-center justify-between">
             <div>
-              <span className="font-bold text-xs text-[#F3F5FA]">
+              <span className="font-bold text-xs text-fg">
                 {activePage?.title || 'Page'} Sections
               </span>
-              <p className="text-[10px] text-[#A1A8B8]">
+              <p className="text-[10px] text-fg-2">
                 Drag to reorder or drop new components into slots
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#191D29] text-indigo-400 border border-[#292E3D]">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-3 text-accent-fg border border-line">
               {activePage?.sections.length || 0} nodes
             </span>
           </div>
@@ -499,7 +499,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                 <div key={sec.id} className="relative">
                   {/* Drop Indicator Bar between sections */}
                   {isOver && (
-                    <div className="h-1 w-full bg-indigo-500 rounded-full my-1 animate-pulse shadow-sm shadow-indigo-500/50" />
+                    <div className="h-1 w-full bg-accent rounded-full my-1 animate-pulse shadow-sm shadow-accent/50" />
                   )}
 
                   <div
@@ -555,20 +555,20 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                     onClick={() => onSelectSection && onSelectSection(sec.id)}
                     className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#191D29] border-indigo-500 shadow-sm'
-                        : 'bg-[#131620] border-[#292E3D] hover:bg-[#191D29] hover:border-neutral-700'
+                        ? 'bg-surface-3 border-accent shadow-sm'
+                        : 'bg-surface-2 border-line hover:bg-surface-3 hover:border-line-strong'
                     } ${sec.isHidden ? 'opacity-50' : ''}`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <GripVertical className="w-3.5 h-3.5 text-[#737C90] hover:text-indigo-400 cursor-grab shrink-0" />
-                      <span className="font-mono text-[10px] text-[#737C90] w-4">
+                      <GripVertical className="w-3.5 h-3.5 text-fg-3 hover:text-accent-fg cursor-grab shrink-0" />
+                      <span className="font-mono text-[10px] text-fg-3 w-4">
                         {index + 1}
                       </span>
                       <div className="min-w-0">
-                        <div className="font-semibold text-xs text-[#F3F5FA] truncate">
+                        <div className="font-semibold text-xs text-fg truncate">
                           {sec.title || `${sec.type.toUpperCase()}`}
                         </div>
-                        <span className="text-[9px] uppercase tracking-wider text-indigo-400 font-mono">
+                        <span className="text-[9px] uppercase tracking-wider text-accent-fg font-mono">
                           {sec.type}
                         </span>
                       </div>
@@ -580,13 +580,13 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                           e.stopPropagation();
                           handleToggleVisibility(sec.id);
                         }}
-                        className="p-1 rounded text-[#737C90] hover:text-white"
+                        className="p-1 rounded text-fg-3 hover:text-white"
                         title={sec.isHidden ? 'Unhide section' : 'Hide section'}
                       >
                         {sec.isHidden ? (
-                          <EyeOff className="w-3.5 h-3.5 text-neutral-500" />
+                          <EyeOff className="w-3.5 h-3.5 text-fg-3" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5 text-indigo-400" />
+                          <Eye className="w-3.5 h-3.5 text-accent-fg" />
                         )}
                       </button>
 
@@ -595,7 +595,7 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
                           e.stopPropagation();
                           handleDeleteSection(sec.id);
                         }}
-                        className="p-1 rounded text-[#737C90] hover:text-red-400"
+                        className="p-1 rounded text-fg-3 hover:text-red-400"
                         title="Delete section"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -633,11 +633,11 @@ export const ComponentLibraryDrawer: React.FC<ComponentLibraryDrawerProps> = ({
               }}
               className={`p-3 rounded-xl border border-dashed text-center transition-all ${
                 dragOverOutlineIndex === (activePage?.sections.length || 0)
-                  ? 'border-indigo-500 bg-indigo-950/20 text-indigo-300'
-                  : 'border-[#292E3D] hover:border-neutral-700 text-[#737C90]'
+                  ? 'border-accent bg-accent/20 text-accent-fg'
+                  : 'border-line hover:border-line-strong text-fg-3'
               }`}
             >
-              <Plus className="w-3.5 h-3.5 mx-auto mb-1 text-indigo-400" />
+              <Plus className="w-3.5 h-3.5 mx-auto mb-1 text-accent-fg" />
               <span className="text-[10px]">
                 Drop component here to append to bottom
               </span>

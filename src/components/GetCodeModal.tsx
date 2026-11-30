@@ -54,33 +54,33 @@ export const GetCodeModal: React.FC<GetCodeModalProps> = ({ isOpen, onClose, set
       aria-labelledby="get-code-title"
     >
       <div
-        className="w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#0F1118] border border-[#292E3D] rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl max-h-[85vh] flex flex-col bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
-        <div className="h-12 px-4 border-b border-[#292E3D] flex items-center justify-between bg-[#131620] shrink-0">
+        <div className="h-12 px-4 border-b border-line flex items-center justify-between bg-surface-2 shrink-0">
           <div className="flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-[#8B9BFF]" />
-            <h2 id="get-code-title" className="text-xs font-bold uppercase tracking-tight text-[#F3F5FA]">
+            <Code2 className="w-4 h-4 text-accent-fg" />
+            <h2 id="get-code-title" className="font-display text-sm font-bold text-fg">
               Get code
             </h2>
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="p-1 rounded hover:bg-[#202536] text-[#737C90] hover:text-[#F3F5FA]"
+            className="p-1 rounded hover:bg-elevated text-fg-3 hover:text-fg"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="px-4 pt-3 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex gap-1 p-1 bg-[#131620] border border-[#292E3D] rounded-lg">
+          <div className="flex gap-1 p-1 bg-surface-2 border border-line rounded-lg">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setLang(tab.id)}
                 className={`px-3 py-1 rounded text-[11px] font-medium transition-colors ${
-                  lang === tab.id ? 'bg-[#8B9BFF] text-black font-bold' : 'text-[#A1A8B8] hover:text-[#F3F5FA]'
+                  lang === tab.id ? 'sh-btn-primary font-bold' : 'text-fg-2 hover:text-fg'
                 }`}
               >
                 {tab.label}
@@ -89,21 +89,21 @@ export const GetCodeModal: React.FC<GetCodeModalProps> = ({ isOpen, onClose, set
           </div>
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#191D29] border border-[#292E3D] text-[#F3F5FA] hover:border-[#8B9BFF]/50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-3 border border-line text-fg hover:border-accent/50"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
 
-        <p className="px-4 pt-2 text-[11px] text-[#737C90]">
+        <p className="px-4 pt-2 text-[11px] text-fg-3">
           This code runs your current conversation and Run Settings against the Claude API. Set
-          <code className="mx-1 px-1 rounded bg-[#191D29] text-[#A1A8B8]">ANTHROPIC_API_KEY</code>
+          <code className="mx-1 px-1 rounded bg-surface-3 text-fg-2">ANTHROPIC_API_KEY</code>
           in your environment first.
           {usingLegacyModel && ' Your selected model is a legacy provider, so the code uses Claude Sonnet 5.5.'}
         </p>
 
-        <pre className="m-4 mt-3 p-4 flex-1 overflow-auto rounded-xl bg-[#0B0D12] border border-[#292E3D] text-[11.5px] leading-relaxed font-mono text-[#D6DBE7] whitespace-pre select-text">
+        <pre className="m-4 mt-3 p-4 flex-1 overflow-auto rounded-xl bg-canvas border border-line text-[11.5px] leading-relaxed font-mono text-fg whitespace-pre select-text">
           {code}
         </pre>
       </div>

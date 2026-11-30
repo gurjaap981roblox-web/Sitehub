@@ -50,7 +50,7 @@ import siteAst from './site.json';
 
 export default function App() {
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
+    <main className="min-h-screen bg-canvas text-fg">
       <LiveSiteRenderer site={siteAst} isPreview={false} />
     </main>
   );
@@ -111,11 +111,11 @@ export default function App() {
   const fileList = Object.keys(filesMap);
 
   return (
-    <div className="flex-1 flex bg-neutral-950 overflow-hidden text-xs">
+    <div className="flex-1 flex bg-canvas overflow-hidden text-xs">
       {/* File Tree Explorer */}
-      <div className="w-56 bg-neutral-900 border-r border-neutral-800 flex flex-col shrink-0">
-        <div className="p-3 border-b border-neutral-800 font-bold uppercase tracking-wider text-[11px] text-neutral-400 flex items-center gap-1.5">
-          <Folder className="w-3.5 h-3.5 text-indigo-400" />
+      <div className="w-56 bg-surface border-r border-line flex flex-col shrink-0">
+        <div className="p-3 border-b border-line font-bold uppercase tracking-wider text-[11px] text-fg-2 flex items-center gap-1.5">
+          <Folder className="w-3.5 h-3.5 text-accent-fg" />
           <span>Project Explorer</span>
         </div>
         <div className="p-2 space-y-0.5 overflow-y-auto flex-1">
@@ -127,8 +127,8 @@ export default function App() {
                 onClick={() => handleSelectFile(fileName)}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg font-mono text-[11px] flex items-center gap-2 transition-colors ${
                   isSelected
-                    ? 'bg-indigo-600/20 text-indigo-300 font-semibold border border-indigo-500/30'
-                    : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+                    ? 'bg-accent/20 text-accent-fg font-semibold border border-accent/30'
+                    : 'text-fg-2 hover:text-white hover:bg-surface-3'
                 }`}
               >
                 <FileCode className="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -138,17 +138,17 @@ export default function App() {
           })}
         </div>
 
-        <div className="p-3 border-t border-neutral-800 text-[10px] text-neutral-500">
-          Two-way sync: edits to <code className="text-indigo-400">site.json</code> immediately update the visual canvas.
+        <div className="p-3 border-t border-line text-[10px] text-fg-3">
+          Two-way sync: edits to <code className="text-accent-fg">site.json</code> immediately update the visual canvas.
         </div>
       </div>
 
       {/* Editor & Actions Pane */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Editor Top Bar */}
-        <div className="h-10 bg-neutral-900 border-b border-neutral-800 px-4 flex items-center justify-between">
+        <div className="h-10 bg-surface border-b border-line px-4 flex items-center justify-between">
           <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="text-neutral-300 font-medium">{selectedFile}</span>
+            <span className="text-fg-2 font-medium">{selectedFile}</span>
             {hasUnsavedChanges && (
               <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved edits" />
             )}
@@ -157,7 +157,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyCode}
-              className="p-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 flex items-center gap-1"
+              className="p-1 rounded bg-surface-3 hover:bg-elevated text-fg-2 flex items-center gap-1"
             >
               {isCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
               <span>{isCopied ? 'Copied' : 'Copy'}</span>
@@ -167,7 +167,7 @@ export default function App() {
               onClick={() =>
                 onAskAiToFixCode(`In ${selectedFile}, add dark glassmorphism effects and improve mobile responsiveness.`)
               }
-              className="px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-amber-300 flex items-center gap-1.5 font-medium border border-neutral-700/60"
+              className="px-2.5 py-1 rounded bg-surface-3 hover:bg-elevated text-amber-300 flex items-center gap-1.5 font-medium border border-line-strong/60"
             >
               <Sparkles className="w-3 h-3 text-amber-400" />
               <span>Ask AI to Edit</span>
@@ -176,7 +176,7 @@ export default function App() {
             <button
               onClick={handleApplyChanges}
               disabled={!hasUnsavedChanges}
-              className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-semibold flex items-center gap-1.5 shadow"
+              className="px-3 py-1 rounded-lg sh-btn-primary disabled:opacity-40 text-white font-semibold flex items-center gap-1.5 shadow"
             >
               <Save className="w-3 h-3" />
               <span>Apply to Canvas</span>
@@ -200,12 +200,12 @@ export default function App() {
         )}
 
         {/* Code View Area */}
-        <div className="flex-1 overflow-auto bg-neutral-950 p-4 font-mono">
+        <div className="flex-1 overflow-auto bg-canvas p-4 font-mono">
           <textarea
             value={activeCode}
             onChange={e => handleCodeChange(e.target.value)}
             spellCheck={false}
-            className="w-full h-full bg-transparent text-neutral-200 font-mono text-xs focus:outline-none resize-none leading-relaxed selection:bg-indigo-600 selection:text-white"
+            className="w-full h-full bg-transparent text-fg font-mono text-xs focus:outline-none resize-none leading-relaxed selection:bg-accent selection:text-white"
           />
         </div>
       </div>

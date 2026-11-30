@@ -75,8 +75,8 @@ async function api<T = any>(path: string, init?: RequestInit): Promise<{ ok: boo
   return { ok: res.ok, status: res.status, data };
 }
 
-const card = 'bg-[#0F1118] border border-[#292E3D] rounded-xl';
-const sectionTitle = 'text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA] flex items-center gap-2';
+const card = 'sh-card';
+const sectionTitle = 'sh-label flex items-center gap-2';
 
 function formatUptime(s: number): string {
   if (s < 60) return `${s}s`;
@@ -87,9 +87,9 @@ function formatUptime(s: number): string {
 
 const SourceBadge: React.FC<{ source: string }> = ({ source }) => {
   const styles: Record<string, string> = {
-    panel: 'bg-[#8B9BFF]/15 text-[#8B9BFF] border-[#8B9BFF]/30',
+    panel: 'bg-accent/15 text-accent-fg border-accent/30',
     environment: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-    none: 'bg-[#191D29] text-[#737C90] border-[#292E3D]',
+    none: 'bg-surface-3 text-fg-3 border-line',
   };
   const label: Record<string, string> = { panel: 'Saved here', environment: 'Host env', none: 'Not set' };
   return (
@@ -122,30 +122,31 @@ const LoginGate: React.FC<{ unconfigured: boolean; onLoggedIn: () => void }> = (
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6 bg-[#0B0D12]">
-      <div className={`${card} w-full max-w-sm p-6 space-y-4`}>
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-lg bg-[#8B9BFF]/15 border border-[#8B9BFF]/30 flex items-center justify-center">
-            <Lock className="w-4 h-4 text-[#8B9BFF]" />
+    <div className="flex-1 flex items-center justify-center p-6 bg-transparent">
+      <div className={`${card} relative w-full max-w-sm p-7 space-y-5 shadow-[0_30px_80px_-30px_rgb(124_92_255/0.6)]`}>
+        <div aria-hidden className="absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
+        <div className="flex flex-col items-center text-center gap-3">
+          <div className="w-12 h-12 rounded-2xl sh-btn-primary flex items-center justify-center">
+            <Lock className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-[#F3F5FA]">Control Panel</h1>
-            <p className="text-[11px] text-[#737C90]">Owner access only</p>
+            <h1 className="font-display text-xl font-bold text-fg">Control Panel</h1>
+            <p className="text-xs text-fg-3 mt-0.5">Owner access only</p>
           </div>
         </div>
 
         {unconfigured ? (
-          <div className="text-xs text-[#A1A8B8] space-y-2 leading-relaxed">
+          <div className="text-xs text-fg-2 space-y-2 leading-relaxed">
             <p>The Control Panel is turned off because no admin password is set.</p>
             <p>
-              Add an <code className="px-1 rounded bg-[#191D29] text-[#F3F5FA]">ADMIN_PASSWORD</code> environment
-              variable on your host (Vercel, Render, or your <code className="px-1 rounded bg-[#191D29]">.env</code>{' '}
+              Add an <code className="px-1 rounded bg-surface-3 text-fg">ADMIN_PASSWORD</code> environment
+              variable on your host (Vercel, Render, or your <code className="px-1 rounded bg-surface-3">.env</code>{' '}
               file), redeploy, then come back here.
             </p>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-3">
-            <label className="block text-[11px] font-semibold text-[#A1A8B8]" htmlFor="admin-password">
+            <label className="block text-[11px] font-semibold text-fg-2" htmlFor="admin-password">
               Admin password
             </label>
             <input
@@ -155,13 +156,13 @@ const LoginGate: React.FC<{ unconfigured: boolean; onLoggedIn: () => void }> = (
               autoFocus
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-3 py-2 text-xs text-[#F3F5FA] focus:outline-none focus:border-[#8B9BFF]"
+              className="w-full bg-surface-2 border border-line rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent"
             />
             {error && <p className="text-[11px] text-rose-400">{error}</p>}
             <button
               type="submit"
               disabled={busy || !password}
-              className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-[#8B9BFF] text-black text-xs font-bold disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-lg sh-btn-primary text-xs font-bold disabled:opacity-50"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
               Unlock
@@ -216,23 +217,23 @@ const KeyRow: React.FC<{ item: SecretStatus; onChanged: () => void; disabled: bo
   };
 
   return (
-    <div className="p-3 border-b border-[#292E3D] last:border-b-0 space-y-2">
+    <div className="p-3 border-b border-line last:border-b-0 space-y-2">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-[#F3F5FA]">{item.label}</span>
+            <span className="text-xs font-semibold text-fg">{item.label}</span>
             <SourceBadge source={item.source} />
-            {item.preview && <span className="text-[10px] font-mono text-[#737C90]">{item.preview}</span>}
+            {item.preview && <span className="text-[10px] font-mono text-fg-3">{item.preview}</span>}
           </div>
-          <div className="text-[10px] font-mono text-[#737C90] mt-0.5">{item.name}</div>
-          <p className="text-[11px] text-[#A1A8B8] mt-1">{item.description}</p>
+          <div className="text-[10px] font-mono text-fg-3 mt-0.5">{item.name}</div>
+          <p className="text-[11px] text-fg-2 mt-1">{item.description}</p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {item.testable && item.source !== 'none' && (
             <button
               onClick={test}
               disabled={busy !== null}
-              className="px-2.5 py-1 rounded-lg text-[11px] border border-[#292E3D] text-[#A1A8B8] hover:text-[#F3F5FA] hover:border-[#8B9BFF]/50 disabled:opacity-50"
+              className="px-2.5 py-1 rounded-lg text-[11px] border border-line text-fg-2 hover:text-fg hover:border-accent/50 disabled:opacity-50"
             >
               {busy === 'test' ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Test'}
             </button>
@@ -240,7 +241,7 @@ const KeyRow: React.FC<{ item: SecretStatus; onChanged: () => void; disabled: bo
           <button
             onClick={() => setEditing(!editing)}
             disabled={disabled || busy !== null}
-            className="px-2.5 py-1 rounded-lg text-[11px] bg-[#191D29] border border-[#292E3D] text-[#F3F5FA] hover:border-[#8B9BFF]/50 disabled:opacity-50"
+            className="px-2.5 py-1 rounded-lg text-[11px] bg-surface-3 border border-line text-fg hover:border-accent/50 disabled:opacity-50"
           >
             {item.source === 'none' ? 'Add key' : 'Replace'}
           </button>
@@ -250,7 +251,7 @@ const KeyRow: React.FC<{ item: SecretStatus; onChanged: () => void; disabled: bo
               disabled={busy !== null}
               title="Remove saved key"
               aria-label={`Remove saved ${item.label} key`}
-              className="p-1.5 rounded-lg text-[#737C90] hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-50"
+              className="p-1.5 rounded-lg text-fg-3 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -269,13 +270,13 @@ const KeyRow: React.FC<{ item: SecretStatus; onChanged: () => void; disabled: bo
               value={value}
               onChange={e => setValue(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && value.trim() && save()}
-              className="w-full bg-[#131620] border border-[#292E3D] rounded-lg pl-3 pr-8 py-1.5 text-xs font-mono text-[#F3F5FA] focus:outline-none focus:border-[#8B9BFF]"
+              className="w-full bg-surface-2 border border-line rounded-lg pl-3 pr-8 py-1.5 text-xs font-mono text-fg focus:outline-none focus:border-accent"
             />
             <button
               type="button"
               onClick={() => setShow(!show)}
               aria-label={show ? 'Hide key' : 'Show key'}
-              className="absolute right-2 top-1.5 text-[#737C90] hover:text-[#F3F5FA]"
+              className="absolute right-2 top-1.5 text-fg-3 hover:text-fg"
             >
               {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>
@@ -283,7 +284,7 @@ const KeyRow: React.FC<{ item: SecretStatus; onChanged: () => void; disabled: bo
           <button
             onClick={save}
             disabled={!value.trim() || busy !== null}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#8B9BFF] text-black text-[11px] font-bold disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg sh-btn-primary text-[11px] font-bold disabled:opacity-50"
           >
             {busy === 'save' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
             Save
@@ -372,7 +373,7 @@ export const ControlPanel: React.FC = () => {
 
   if (session === 'loading') {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#0B0D12] text-[#737C90]">
+      <div className="flex-1 flex items-center justify-center bg-transparent text-fg-3">
         <Loader2 className="w-5 h-5 animate-spin" />
       </div>
     );
@@ -386,29 +387,31 @@ export const ControlPanel: React.FC = () => {
   const canSaveKeys = Boolean(o?.vault.encryptionReady);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0B0D12] text-xs text-[#A1A8B8]">
+    <div className="flex-1 overflow-y-auto bg-transparent text-xs text-fg-2">
       <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Gauge className="w-5 h-5 text-[#8B9BFF]" />
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl sh-btn-primary flex items-center justify-center shrink-0">
+              <Gauge className="w-5 h-5 text-white" />
+            </div>
             <div>
-              <h1 className="text-base font-bold text-[#F3F5FA]">Control Panel</h1>
-              <p className="text-[11px] text-[#737C90]">Server status, API keys, and AI settings for everyone using this SiteHub.</p>
+              <h1 className="font-display text-2xl font-bold tracking-tight"><span className="sh-gradient-text">Control Panel</span></h1>
+              <p className="text-xs text-fg-3">Server status, API keys, and AI settings for everyone using this SiteHub.</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={loadOverview}
               disabled={refreshing}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#292E3D] text-[11px] hover:text-[#F3F5FA] hover:border-[#8B9BFF]/50 disabled:opacity-50"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-line text-[11px] hover:text-fg hover:border-accent/50 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <button
               onClick={logout}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#292E3D] text-[11px] hover:text-[#F3F5FA] hover:border-rose-500/50"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-line text-[11px] hover:text-fg hover:border-rose-500/50"
             >
               <LogOut className="w-3.5 h-3.5" />
               Lock
@@ -424,7 +427,7 @@ export const ControlPanel: React.FC = () => {
         )}
 
         {!o ? (
-          <div className="flex justify-center py-16 text-[#737C90]">
+          <div className="flex justify-center py-16 text-fg-3">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         ) : (
@@ -455,13 +458,16 @@ export const ControlPanel: React.FC = () => {
                 },
                 { icon: Activity, label: 'AI requests (1h)', value: String(o.usage.requestsLastHour), sub: `${o.usage.visitorsLastHour} visitors · limit ${o.usage.limitPerHour}/h each` },
               ].map(t => (
-                <div key={t.label} className={`${card} p-3`}>
-                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#737C90]">
-                    <t.icon className="w-3.5 h-3.5" />
-                    {t.label}
+                <div key={t.label} className={`${card} relative overflow-hidden p-4`}>
+                  <div aria-hidden className={`absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl ${t.warn ? 'bg-amber-500/15' : 'bg-accent/20'}`} />
+                  <div className="relative flex items-center justify-between">
+                    <span className="sh-label">{t.label}</span>
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center border ${t.warn ? 'bg-amber-500/10 border-amber-500/30 text-amber-300' : 'bg-accent/15 border-accent/30 text-accent-fg'}`}>
+                      <t.icon className="w-3.5 h-3.5" />
+                    </span>
                   </div>
-                  <div className={`mt-1 text-sm font-bold ${t.warn ? 'text-amber-400' : 'text-[#F3F5FA]'}`}>{t.value}</div>
-                  <div className="text-[10px] text-[#737C90] truncate" title={t.sub}>{t.sub}</div>
+                  <div className={`relative mt-2 font-display text-xl font-bold tracking-tight ${t.warn ? 'text-amber-300' : 'text-fg'}`}>{t.value}</div>
+                  <div className="relative text-[11px] text-fg-3 truncate mt-0.5" title={t.sub}>{t.sub}</div>
                 </div>
               ))}
             </div>
@@ -470,10 +476,10 @@ export const ControlPanel: React.FC = () => {
               {/* API keys */}
               <section className="lg:col-span-3 space-y-2">
                 <h2 className={sectionTitle}>
-                  <KeyRound className="w-3.5 h-3.5 text-[#8B9BFF]" />
+                  <KeyRound className="w-3.5 h-3.5 text-accent-fg" />
                   API Keys
                 </h2>
-                <p className="text-[11px] text-[#737C90]">
+                <p className="text-[11px] text-fg-3">
                   Keys saved here are encrypted on the server and used for every visitor. A key saved here overrides the same
                   key set on the host.
                 </p>
@@ -499,17 +505,17 @@ export const ControlPanel: React.FC = () => {
                 {/* AI settings */}
                 <section className="space-y-2">
                   <h2 className={sectionTitle}>
-                    <Gauge className="w-3.5 h-3.5 text-[#8B9BFF]" />
+                    <Gauge className="w-3.5 h-3.5 text-accent-fg" />
                     AI Settings
                   </h2>
                   <div className={`${card} p-3 space-y-3`}>
                     <div className="space-y-1">
-                      <label htmlFor="cp-model" className="text-[11px] font-semibold text-[#F3F5FA]">Default model</label>
+                      <label htmlFor="cp-model" className="text-[11px] font-semibold text-fg">Default model</label>
                       <select
                         id="cp-model"
                         value={model}
                         onChange={e => setModel(e.target.value)}
-                        className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F5FA] focus:outline-none focus:border-[#8B9BFF]"
+                        className="w-full bg-surface-2 border border-line rounded-lg px-2.5 py-1.5 text-xs text-fg focus:outline-none focus:border-accent"
                       >
                         {Array.from(new Set([...o.settings.claudeModels, model])).map(m => (
                           <option key={m} value={m}>{m}</option>
@@ -517,7 +523,7 @@ export const ControlPanel: React.FC = () => {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="cp-limit" className="text-[11px] font-semibold text-[#F3F5FA]">AI requests per visitor per hour</label>
+                      <label htmlFor="cp-limit" className="text-[11px] font-semibold text-fg">AI requests per visitor per hour</label>
                       <input
                         id="cp-limit"
                         type="number"
@@ -525,25 +531,25 @@ export const ControlPanel: React.FC = () => {
                         max={10000}
                         value={limit}
                         onChange={e => setLimit(e.target.value)}
-                        className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F5FA] focus:outline-none focus:border-[#8B9BFF]"
+                        className="w-full bg-surface-2 border border-line rounded-lg px-2.5 py-1.5 text-xs text-fg focus:outline-none focus:border-accent"
                       />
                     </div>
                     <label className="flex items-center justify-between gap-2 cursor-pointer">
                       <span>
-                        <span className="block text-[11px] font-semibold text-[#F3F5FA]">Allow non-Claude providers</span>
-                        <span className="block text-[10px] text-[#737C90]">Turns Gemini, Kira, Nemotron, and OpenAI back on as fallbacks.</span>
+                        <span className="block text-[11px] font-semibold text-fg">Allow non-Claude providers</span>
+                        <span className="block text-[10px] text-fg-3">Turns Gemini, Kira, Nemotron, and OpenAI back on as fallbacks.</span>
                       </span>
                       <input
                         type="checkbox"
                         checked={allowOthers}
                         onChange={e => setAllowOthers(e.target.checked)}
-                        className="accent-[#8B9BFF] w-4 h-4"
+                        className="accent-accent w-4 h-4"
                       />
                     </label>
                     <button
                       onClick={saveSettings}
                       disabled={savingSettings || !canSaveKeys}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-[#8B9BFF] text-black text-[11px] font-bold disabled:opacity-50"
+                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg sh-btn-primary text-[11px] font-bold disabled:opacity-50"
                     >
                       {savingSettings ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
                       Save settings
@@ -557,10 +563,10 @@ export const ControlPanel: React.FC = () => {
                 {/* Health checklist */}
                 <section className="space-y-2">
                   <h2 className={sectionTitle}>
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#8B9BFF]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-accent-fg" />
                     Setup Checklist
                   </h2>
-                  <ul className={`${card} divide-y divide-[#292E3D]`}>
+                  <ul className={`${card} divide-y divide-line`}>
                     {o.checks.map(c => (
                       <li key={c.id} className="p-2.5 flex gap-2">
                         {c.ok ? (
@@ -569,8 +575,8 @@ export const ControlPanel: React.FC = () => {
                           <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <div className="text-[11px] text-[#F3F5FA]">{c.label}</div>
-                          {!c.ok && c.hint && <div className="text-[10px] text-[#737C90]">{c.hint}</div>}
+                          <div className="text-[11px] text-fg">{c.label}</div>
+                          {!c.ok && c.hint && <div className="text-[10px] text-fg-3">{c.hint}</div>}
                         </div>
                       </li>
                     ))}
@@ -580,7 +586,7 @@ export const ControlPanel: React.FC = () => {
                 {/* Usage */}
                 <section className="space-y-2">
                   <h2 className={sectionTitle}>
-                    <Activity className="w-3.5 h-3.5 text-[#8B9BFF]" />
+                    <Activity className="w-3.5 h-3.5 text-accent-fg" />
                     Usage
                   </h2>
                   <div className={`${card} p-3 grid grid-cols-2 gap-3`}>
@@ -591,11 +597,11 @@ export const ControlPanel: React.FC = () => {
                       ['Blocked by limit', o.usage.blockedSinceStart],
                     ].map(([label, value]) => (
                       <div key={label as string}>
-                        <div className="text-base font-bold text-[#F3F5FA] tabular-nums">{value}</div>
-                        <div className="text-[10px] text-[#737C90]">{label}</div>
+                        <div className="font-display text-2xl font-bold text-fg tabular-nums">{value}</div>
+                        <div className="text-[10px] text-fg-3">{label}</div>
                       </div>
                     ))}
-                    <p className="col-span-2 text-[10px] text-[#737C90]">
+                    <p className="col-span-2 text-[10px] text-fg-3">
                       Counted by this server instance since {new Date(o.usage.instanceStartedAt).toLocaleString()}.
                     </p>
                   </div>

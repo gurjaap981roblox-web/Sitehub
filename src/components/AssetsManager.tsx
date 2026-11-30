@@ -75,15 +75,15 @@ export const AssetsManager: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-neutral-950 p-6 overflow-y-auto text-xs">
+    <div className="flex-1 flex flex-col p-6 overflow-y-auto text-xs">
       <div className="max-w-6xl w-full mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
           <div>
             <div className="flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-cyan-400" />
               <h2 className="text-xl font-bold text-white tracking-tight">Media & Asset Library</h2>
             </div>
-            <p className="text-neutral-400 mt-1">
+            <p className="text-fg-2 mt-1">
               Curated photography, responsive illustrations, and optimized web imagery ready for your sections.
             </p>
           </div>
@@ -91,7 +91,7 @@ export const AssetsManager: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={handleSimulateUpload}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5 shadow"
+              className="px-4 py-2 rounded-xl sh-btn-primary text-white font-bold flex items-center gap-1.5 shadow"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Asset</span>
@@ -100,21 +100,21 @@ export const AssetsManager: React.FC = () => {
         </div>
 
         {uploadNotice && (
-          <div className="p-3 bg-neutral-900 border border-indigo-500/40 rounded-xl text-neutral-200 text-xs flex items-center justify-between animate-in fade-in">
+          <div className="p-3 bg-surface border border-accent/40 rounded-xl text-fg text-xs flex items-center justify-between animate-in fade-in">
             <span>{uploadNotice}</span>
-            <button onClick={() => setUploadNotice(null)} className="text-neutral-400 hover:text-white ml-2">Dismiss</button>
+            <button onClick={() => setUploadNotice(null)} className="text-fg-2 hover:text-white ml-2">Dismiss</button>
           </div>
         )}
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-fg-3 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search assets by title or category..."
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-200 placeholder-neutral-500 text-xs focus:outline-none focus:border-indigo-500"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-line text-fg placeholder-fg-3 text-xs focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -123,15 +123,15 @@ export const AssetsManager: React.FC = () => {
           {filtered.map(asset => (
             <div
               key={asset.id}
-              className="group rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-neutral-700 transition-all shadow-md"
+              className="group rounded-2xl bg-surface border border-line overflow-hidden flex flex-col justify-between hover:border-line-strong transition-all shadow-md"
             >
-              <div className="relative aspect-video overflow-hidden bg-neutral-950">
+              <div className="relative aspect-video overflow-hidden bg-canvas">
                 <img
                   src={asset.url}
                   alt={asset.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-black/70 backdrop-blur-md text-neutral-200 border border-white/10">
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-black/70 backdrop-blur-md text-fg border border-white/10">
                   {asset.category}
                 </span>
               </div>
@@ -140,7 +140,7 @@ export const AssetsManager: React.FC = () => {
                 <span className="font-semibold text-white truncate">{asset.title}</span>
                 <button
                   onClick={() => handleCopy(asset.id, asset.url)}
-                  className="px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 flex items-center gap-1 text-[11px] shrink-0"
+                  className="px-2.5 py-1 rounded bg-surface-3 hover:bg-elevated text-fg-2 flex items-center gap-1 text-[11px] shrink-0"
                 >
                   {copiedId === asset.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedId === asset.id ? 'Copied' : 'Copy URL'}</span>

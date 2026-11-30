@@ -115,15 +115,15 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
   const estimatedTokens = Math.max(1, Math.floor(inputText.length * 1.3));
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D12] overflow-hidden relative select-none">
+    <div className="flex-1 flex flex-col h-full bg-transparent overflow-hidden relative select-none">
       {/* Top Conversation Header */}
-      <div className="h-12 px-6 border-b border-[#292E3D] flex items-center justify-between shrink-0 bg-[#0F1118]/80 backdrop-blur-md">
+      <div className="h-12 px-6 border-b border-line/80 flex items-center justify-between shrink-0 sh-glass">
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-bold text-[#F3F5FA]">AI Chat Studio</span>
-          <span className="text-[#737C90]">·</span>
-          <span className="text-[#A1A8B8] font-mono text-[11px]">{runSettings.model}</span>
-          <span className="text-[#737C90]">·</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#191D29] text-[#8B9BFF]">
+          <span className="font-bold text-fg">AI Chat Studio</span>
+          <span className="text-fg-3">·</span>
+          <span className="text-fg-2 font-mono text-[11px]">{runSettings.model}</span>
+          <span className="text-fg-3">·</span>
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-3 text-accent-fg">
             {messages.length} {messages.length === 1 ? 'turn' : 'turns'}
           </span>
         </div>
@@ -132,15 +132,15 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
         <button
           onClick={() => setIsGetCodeOpen(true)}
           title="Get API code for this conversation"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] text-[#A1A8B8] hover:text-[#F3F5FA] hover:bg-[#191D29] border border-[#292E3D] transition-colors"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] text-fg-2 hover:text-fg hover:bg-surface-3 border border-line transition-colors"
         >
-          <Code2 className="w-3.5 h-3.5 text-[#8B9BFF]" />
+          <Code2 className="w-3.5 h-3.5 text-accent-fg" />
           <span>Get code</span>
         </button>
         {messages.length > 0 && (
           <button
             onClick={onClearConversation}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] text-[#737C90] hover:text-[#F3F5FA] hover:bg-[#191D29] transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] text-fg-3 hover:text-fg hover:bg-surface-3 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear Thread</span>
@@ -163,16 +163,15 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
           /* Welcome Screen */
           <div className="max-w-3xl mx-auto py-8 sm:py-12 space-y-8 animate-in fade-in duration-200">
             <div className="text-center space-y-3">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8B9BFF] to-[#6366f1] p-[1px] shadow-2xl shadow-[#8B9BFF]/20">
-                <div className="w-full h-full bg-[#0B0D12] rounded-[15px] flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-[#8B9BFF]" />
-                </div>
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl sh-btn-primary">
+                <Sparkles className="w-7 h-7 text-white" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F3F5FA] tracking-tight">
-                Welcome to SiteHub Studio
+              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05]">
+                <span className="text-fg">What will you </span>
+                <span className="sh-gradient-text">build today?</span>
               </h1>
-              <p className="text-[#A1A8B8] text-sm max-w-xl mx-auto leading-relaxed">
-                Explore ideas, generate code, and build your next project using real multi-model intelligence.
+              <p className="text-fg-2 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                Chat with Claude to explore ideas, generate code, and ship complete websites.
               </p>
             </div>
 
@@ -191,23 +190,23 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                         textareaRef.current?.focus();
                       }
                     }}
-                    className="text-left p-4 rounded-xl bg-[#131620] border border-[#292E3D] hover:border-[#8B9BFF]/60 hover:bg-[#191D29] transition-all group flex flex-col justify-between shadow-lg"
+                    className="text-left p-4 sh-card hover:border-accent/50 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgb(124_92_255/0.55)] transition-all duration-200 group flex flex-col justify-between"
                   >
                     <div className="space-y-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#191D29] border border-[#292E3D] flex items-center justify-center text-[#8B9BFF] group-hover:scale-105 transition-transform">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent/25 to-accent-2/10 border border-accent/25 flex items-center justify-center text-accent-fg group-hover:scale-105 transition-transform">
                         <Icon className="w-4 h-4" />
                       </div>
-                      <h2 className="text-xs font-bold text-[#F3F5FA] group-hover:text-[#8B9BFF] transition-colors">
+                      <h2 className="font-display text-sm font-bold text-fg group-hover:text-white transition-colors">
                         {card.title}
                       </h2>
-                      <p className="text-[11px] text-[#A1A8B8] leading-relaxed">
+                      <p className="text-[11px] text-fg-2 leading-relaxed">
                         {card.description}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-2 border-t border-[#292E3D]/60 flex items-center justify-between text-[10px] text-[#737C90] group-hover:text-[#F3F5FA]">
+                    <div className="mt-4 pt-2 border-t border-line/60 flex items-center justify-between text-[10px] text-fg-3 group-hover:text-fg">
                       <span>{card.mode === 'build' ? 'Open in Build Mode' : 'Draft Prompt'}</span>
-                      <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform text-[#8B9BFF]" />
+                      <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform text-accent-fg" />
                     </div>
                   </button>
                 );
@@ -224,7 +223,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
               >
                 {/* Assistant Avatar */}
                 {msg.role !== 'user' && (
-                  <div className="w-8 h-8 rounded-xl bg-[#191D29] border border-[#292E3D] flex items-center justify-center text-[#8B9BFF] shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-surface-3 border border-line flex items-center justify-center text-accent-fg shrink-0 mt-0.5">
                     <Bot className="w-4 h-4" />
                   </div>
                 )}
@@ -233,13 +232,13 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                 <div
                   className={`max-w-[85%] rounded-2xl p-4 text-xs leading-relaxed space-y-3 ${
                     msg.role === 'user'
-                      ? 'bg-[#191D29] border border-[#292E3D] text-[#F3F5FA]'
-                      : 'bg-[#131620] border border-[#292E3D] text-[#F3F5FA] shadow-xl'
+                      ? 'bg-surface-3 border border-line text-fg'
+                      : 'bg-surface-2 border border-line text-fg shadow-xl'
                   }`}
                 >
                   {/* Message Meta Info */}
-                  <div className="flex items-center justify-between text-[10px] text-[#737C90] border-b border-[#292E3D]/50 pb-2">
-                    <span className="font-semibold text-[#A1A8B8]">
+                  <div className="flex items-center justify-between text-[10px] text-fg-3 border-b border-line/50 pb-2">
+                    <span className="font-semibold text-fg-2">
                       {msg.role === 'user' ? 'You' : `SiteHub (${msg.modelUsed || runSettings.model})`}
                     </span>
                     <div className="flex items-center gap-2 font-mono">
@@ -250,7 +249,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                   </div>
 
                   {/* Body Text */}
-                  <div className="whitespace-pre-wrap leading-relaxed text-[#F3F5FA]">
+                  <div className="whitespace-pre-wrap leading-relaxed text-fg">
                     {msg.content}
                   </div>
 
@@ -260,16 +259,16 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                       {msg.codeBlocks.map((block, idx) => (
                         <div
                           key={idx}
-                          className="rounded-xl overflow-hidden border border-[#292E3D] bg-[#0B0D12]"
+                          className="rounded-xl overflow-hidden border border-line bg-canvas"
                         >
-                          <div className="px-3 py-1.5 bg-[#191D29] border-b border-[#292E3D] flex items-center justify-between text-[10px] text-[#A1A8B8]">
-                            <span className="font-mono text-[#8B9BFF] font-semibold">
+                          <div className="px-3 py-1.5 bg-surface-3 border-b border-line flex items-center justify-between text-[10px] text-fg-2">
+                            <span className="font-mono text-accent-fg font-semibold">
                               {block.language || 'code'}
                             </span>
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => handleCopy(block.code, `code-${msg.id}-${idx}`)}
-                                className="flex items-center gap-1 hover:text-[#F3F5FA]"
+                                className="flex items-center gap-1 hover:text-fg"
                               >
                                 {copiedId === `code-${msg.id}-${idx}` ? (
                                   <>
@@ -285,14 +284,14 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                               </button>
                               <button
                                 onClick={() => onOpenCodeMode(block.code)}
-                                className="flex items-center gap-1 hover:text-[#F3F5FA]"
+                                className="flex items-center gap-1 hover:text-fg"
                               >
                                 <ExternalLink className="w-3 h-3" />
                                 <span>Code Studio</span>
                               </button>
                             </div>
                           </div>
-                          <pre className="p-3 text-[11px] font-mono text-[#F3F5FA] overflow-x-auto leading-relaxed">
+                          <pre className="p-3 text-[11px] font-mono text-fg overflow-x-auto leading-relaxed">
                             <code>{block.code}</code>
                           </pre>
                         </div>
@@ -303,7 +302,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
 
                 {/* User Avatar */}
                 {msg.role === 'user' && (
-                  <div className="w-8 h-8 rounded-xl bg-[#202536] border border-[#292E3D] flex items-center justify-center text-[#F3F5FA] shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-elevated border border-line flex items-center justify-center text-fg shrink-0 mt-0.5">
                     <User className="w-4 h-4" />
                   </div>
                 )}
@@ -313,16 +312,16 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
             {/* Active Generation Loading Indicator */}
             {isGenerating && (
               <div className="flex gap-3.5">
-                <div className="w-8 h-8 rounded-xl bg-[#191D29] border border-[#292E3D] flex items-center justify-center text-[#8B9BFF] shrink-0 animate-pulse">
+                <div className="w-8 h-8 rounded-xl bg-surface-3 border border-line flex items-center justify-center text-accent-fg shrink-0 animate-pulse">
                   <Bot className="w-4 h-4" />
                 </div>
-                <div className="p-4 rounded-2xl bg-[#131620] border border-[#292E3D] text-xs text-[#A1A8B8] flex items-center gap-2 shadow-lg">
-                  <div className="w-2 h-2 rounded-full bg-[#8B9BFF] animate-ping" />
+                <div className="p-4 rounded-2xl bg-surface-2 border border-line text-xs text-fg-2 flex items-center gap-2 shadow-lg">
+                  <div className="w-2 h-2 rounded-full bg-accent animate-ping" />
                   <span>Generating response via {runSettings.model}...</span>
                   {onStopGeneration && (
                     <button
                       onClick={onStopGeneration}
-                      className="ml-3 px-2 py-0.5 rounded bg-[#202536] hover:bg-[#292E3D] text-[10px] text-[#F3F5FA] flex items-center gap-1"
+                      className="ml-3 px-2 py-0.5 rounded bg-elevated hover:bg-line text-[10px] text-fg flex items-center gap-1"
                     >
                       <Square className="w-2.5 h-2.5 text-rose-400 fill-current" />
                       <span>Stop</span>
@@ -338,9 +337,9 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
       </div>
 
       {/* Bottom Fixed Prompt Composer */}
-      <div className="p-4 border-t border-[#292E3D] bg-[#0F1118]/90 backdrop-blur-md shrink-0">
+      <div className="p-4 border-t border-line/80 sh-glass shrink-0">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-2">
-          <div className="relative rounded-2xl bg-[#131620] border border-[#292E3D] focus-within:border-[#8B9BFF] transition-all shadow-2xl p-2.5">
+          <div className="relative rounded-2xl bg-surface-2/90 border border-line-strong focus-within:border-accent/70 focus-within:shadow-[0_0_0_4px_rgb(124_92_255/0.15),0_20px_50px_-20px_rgb(124_92_255/0.5)] transition-all shadow-2xl p-2.5">
             <textarea
               ref={textareaRef}
               rows={3}
@@ -349,19 +348,19 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
               onKeyDown={handleKeyDown}
               disabled={isGenerating}
               placeholder="Ask anything, design a component, or prompt: 'Build a luxury hotel booking site'..."
-              className="w-full bg-transparent text-xs sm:text-sm text-[#F3F5FA] placeholder-[#737C90] resize-none focus:outline-none p-2 leading-relaxed"
+              className="w-full bg-transparent text-xs sm:text-sm text-fg placeholder-fg-3 resize-none focus:outline-none p-2 leading-relaxed"
             />
 
-            <div className="flex items-center justify-between pt-1 border-t border-[#292E3D]/50 px-1 text-[11px] text-[#737C90]">
+            <div className="flex items-center justify-between pt-1 border-t border-line/50 px-1 text-[11px] text-fg-3">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#191D29] text-[#8B9BFF]">
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-3 text-accent-fg">
                   {runSettings.model}
                 </span>
                 <span className="hidden sm:inline">·</span>
                 <span className="hidden sm:inline font-mono text-[10px]">
                   ~{estimatedTokens} tokens
                 </span>
-                <span className="hidden md:inline text-[10px] text-[#737C90]">
+                <span className="hidden md:inline text-[10px] text-fg-3">
                   (Shift+Enter for newline)
                 </span>
               </div>
@@ -380,7 +379,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
                   <button
                     type="submit"
                     disabled={!inputText.trim()}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#8B9BFF] hover:bg-[#A5B4FC] disabled:opacity-40 disabled:hover:bg-[#8B9BFF] text-black font-semibold transition-all flex items-center gap-1.5 text-xs shadow-md shadow-[#8B9BFF]/20"
+                    className="px-3.5 py-1.5 rounded-lg sh-btn-primary disabled:opacity-40 font-semibold transition-all flex items-center gap-1.5 text-xs"
                   >
                     <span>Run</span>
                     <Send className="w-3 h-3" />

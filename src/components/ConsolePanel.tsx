@@ -39,23 +39,23 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({
   const totalCost = usageRecords.reduce((sum, r) => sum + r.costEstimated, 0);
 
   return (
-    <div className="flex-1 flex flex-col bg-neutral-950 text-xs overflow-hidden">
+    <div className="flex-1 flex flex-col text-xs overflow-hidden">
       {/* Top Console Bar */}
-      <div className="h-10 bg-neutral-900 border-b border-neutral-800 px-4 flex items-center justify-between">
+      <div className="h-10 bg-surface border-b border-line px-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-neutral-300">
+          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-fg-2">
             <Terminal className="w-3.5 h-3.5 text-emerald-400" />
             <span>Developer Console & AI Logs</span>
           </div>
 
           {/* Level Filter */}
-          <div className="flex items-center gap-1 bg-neutral-950 p-0.5 rounded border border-neutral-800 text-[11px]">
+          <div className="flex items-center gap-1 bg-canvas p-0.5 rounded border border-line text-[11px]">
             {['all', 'info', 'warn', 'error', 'success'].map(lvl => (
               <button
                 key={lvl}
                 onClick={() => setFilterLevel(lvl)}
                 className={`px-2 py-0.5 rounded capitalize ${
-                  filterLevel === lvl ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-400 hover:text-white'
+                  filterLevel === lvl ? 'bg-surface-3 text-white font-semibold' : 'text-fg-2 hover:text-white'
                 }`}
               >
                 {lvl}
@@ -65,13 +65,13 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-3 text-neutral-400 font-mono text-[11px]">
-            <span>Tokens: <strong className="text-indigo-400">{totalTokens.toLocaleString()}</strong></span>
+          <div className="hidden sm:flex items-center gap-3 text-fg-2 font-mono text-[11px]">
+            <span>Tokens: <strong className="text-accent-fg">{totalTokens.toLocaleString()}</strong></span>
             <span>Cost Est: <strong className="text-emerald-400">${totalCost.toFixed(4)}</strong></span>
           </div>
           <button
             onClick={onClearLogs}
-            className="p-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white flex items-center gap-1"
+            className="p-1 rounded bg-surface-3 hover:bg-elevated text-fg-2 hover:text-white flex items-center gap-1"
             title="Clear all logs"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -82,7 +82,7 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({
       {/* Logs Scroll Area */}
       <div className="flex-1 overflow-y-auto p-4 space-y-2 font-mono">
         {filteredLogs.length === 0 ? (
-          <div className="py-12 text-center text-neutral-600">
+          <div className="py-12 text-center text-fg-3">
             No console events recorded.
           </div>
         ) : (
@@ -98,7 +98,7 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({
                     ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                     : log.level === 'success'
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-neutral-900 border-neutral-800 text-neutral-300'
+                    : 'bg-surface border-line text-fg-2'
                 }`}
               >
                 <div className="flex items-start gap-2.5">
@@ -109,9 +109,9 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({
                     {log.level === 'info' && <Info className="w-3.5 h-3.5 text-blue-400" />}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 text-[10px] text-neutral-500">
+                    <div className="flex items-center gap-2 text-[10px] text-fg-3">
                       <span>[{log.timestamp}]</span>
-                      <span className="font-bold text-neutral-400">[{log.source}]</span>
+                      <span className="font-bold text-fg-2">[{log.source}]</span>
                     </div>
                     <div className="text-xs mt-0.5 select-text">{log.message}</div>
                   </div>
