@@ -22,6 +22,31 @@ import { supabaseStore } from './storage/supabaseStore';
 export const apiRouter = Router();
 
 /**
+ * Simple in-memory rate limiter for paid AI endpoints (protects the Claude API budget).
+ * Defaults: 20 AI requests per IP per hour. Override with AI_RATE_LIMIT_PER_HOUR.
+ */
+const aiHits = new Map<string, number[]>();
+const AI_LIMIT = Math.max(1, parseInt(process.env.AI_RATE_LIMIT_PER_HOUR || '20', 10) || 20);
+const AI_WINDOW_MS = 60 * 60 * 1000;
+apiRouter.use('/ai', (req, res, next) => {
+  if (req.method !== 'POST') return next();
+  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';
+  const now = Date.now();
+  const recent = (aiHits.get(ip) || []).filter(t => now - t < AI_WINDOW_MS);
+  if (recent.length >= AI_LIMIT) {
+    const retryAfter = Math.ceil((AI_WINDOW_MS - (now - recent[0])) / 1000);
+    res.setHeader('Retry-After', String(retryAfter));
+    return res.status(429).json({ success: false, error: `Rate limit reached (${AI_LIMIT} AI requests/hour). Try again in ${Math.ceil(retryAfter / 60)} min.` });
+  }
+  recent.push(now);
+  aiHits.set(ip, recent);
+  if (aiHits.size > 5000) {
+    for (const [k, v] of aiHits) if (!v.some(t => now - t < AI_WINDOW_MS)) aiHits.delete(k);
+  }
+  next();
+});
+
+/**
  * Session resolver middleware: extracts or provisions a secure session ID.
  */
 function resolveSession(req: Request, res: Response): SessionRecord {

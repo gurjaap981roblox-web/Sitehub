@@ -5,6 +5,7 @@
  */
 
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { AiProviderRegistry } from './providers';
 import { PatchOperation, SiteDocument } from '../../src/types/site';
 import { UniversalEngine } from './universalEngine';
 
@@ -654,9 +655,34 @@ CRITICAL RULES:
     let responseText = '';
     let providerUsed = 'google';
     let modelUsed = targetModel;
-    const tokensIn = Math.floor(fullPrompt.length * 1.3) + 200;
+    let tokensIn = Math.floor(fullPrompt.length * 1.3) + 200;
+    const anthropicKey = req.clientKeys?.ANTHROPIC_API_KEY?.trim() || process.env.ANTHROPIC_API_KEY?.trim();
+    const chatSystem =
+      req.systemInstruction ||
+      'You are SiteHub Studio AI, an expert full-stack developer and UI architect. Deliver clear, elegant answers, complete TypeScript/React code blocks, and thoughtful design guidance.';
 
-    if (keys.geminiKey) {
+    if (anthropicKey) {
+      try {
+        const claudeModel = targetModel.startsWith('claude') ? targetModel : AiProviderRegistry.defaultClaudeModel();
+        const result = await AiProviderRegistry.callClaude(
+          anthropicKey,
+          claudeModel,
+          req.messages.map(m => ({ role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant', content: m.content })),
+          chatSystem,
+          req.maxOutputTokens || 4000
+        );
+        if (result.content) {
+          responseText = result.content;
+          providerUsed = 'anthropic';
+          modelUsed = claudeModel;
+          if (result.tokensIn) tokensIn = result.tokensIn;
+        }
+      } catch (err: any) {
+        console.warn('[AI Service] Claude chat call failed:', err.message);
+      }
+    }
+
+    if (!responseText && keys.geminiKey && AiProviderRegistry.nonClaudeAllowed()) {
       try {
         const ai = new GoogleGenAI({ apiKey: keys.geminiKey });
         const config: any = {
@@ -739,7 +765,29 @@ CRITICAL RULES:
     let fullText = '';
     let modelUsed = targetModel;
 
-    if (keys.geminiKey) {
+    const anthropicKey = req.clientKeys?.ANTHROPIC_API_KEY?.trim() || process.env.ANTHROPIC_API_KEY?.trim();
+    if (anthropicKey) {
+      try {
+        const claudeModel = targetModel.startsWith('claude') ? targetModel : AiProviderRegistry.defaultClaudeModel();
+        const result = await AiProviderRegistry.callClaude(
+          anthropicKey,
+          claudeModel,
+          req.messages.map(m => ({ role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant', content: m.content })),
+          req.systemInstruction ||
+            'You are SiteHub Studio AI. Stream code and architectural insights clearly and progressively.',
+          req.maxOutputTokens || 4000
+        );
+        if (result.content) {
+          fullText = result.content;
+          modelUsed = claudeModel;
+          onChunk(result.content);
+        }
+      } catch (err: any) {
+        console.warn('[AI Service] Claude stream call failed:', err.message);
+      }
+    }
+
+    if (!fullText && keys.geminiKey && AiProviderRegistry.nonClaudeAllowed()) {
       try {
         const ai = new GoogleGenAI({ apiKey: keys.geminiKey });
         const config: any = {

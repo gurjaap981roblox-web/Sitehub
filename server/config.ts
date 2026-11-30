@@ -4,6 +4,7 @@
  */
 
 import dotenv from 'dotenv';
+import { randomBytes } from 'crypto';
 dotenv.config();
 
 export interface ServerConfig {
@@ -44,6 +45,10 @@ function resolveCallbackUrl(baseUrl: string): string {
   return `${baseUrl}/api/authgithub/callback`;
 }
 
+// Generated once per process if no secret is configured. Never ship a hardcoded secret.
+const BOOT_SESSION_SECRET = randomBytes(32).toString('hex');
+const BOOT_ENCRYPTION_KEY = randomBytes(16).toString('hex'); // 32 chars
+
 export function getServerConfig(): ServerConfig {
   const appBaseUrl = resolveAppBaseUrl();
   const githubClientId = process.env.GITHUB_CLIENT_ID?.trim() || '';
@@ -53,12 +58,12 @@ export function getServerConfig(): ServerConfig {
   const sessionSecret =
     process.env.SESSION_SECRET?.trim() ||
     process.env.APP_ENCRYPTION_KEY?.trim() ||
-    'sitehub-default-dev-session-secret-change-in-production';
+    BOOT_SESSION_SECRET;
 
   const tokenEncryptionKey =
     process.env.TOKEN_ENCRYPTION_KEY?.trim() ||
     process.env.APP_ENCRYPTION_KEY?.trim() ||
-    'sitehub-default-dev-encryption-key-32';
+    BOOT_ENCRYPTION_KEY;
 
   const isGitHubConfigured = Boolean(githubClientId && githubClientSecret);
 
@@ -81,14 +86,17 @@ export function validateEnvironmentAtStartup(): { valid: boolean; missing: strin
   const missing: string[] = [];
   const warnings: string[] = [];
 
+  if (!process.env.ANTHROPIC_API_KEY) {
+    warnings.push('ANTHROPIC_API_KEY is not set; AI generation will fail until a Claude API key is added.');
+  }
   if (!process.env.GITHUB_CLIENT_ID) missing.push('GITHUB_CLIENT_ID');
   if (!process.env.GITHUB_CLIENT_SECRET) missing.push('GITHUB_CLIENT_SECRET');
 
   if (!process.env.SESSION_SECRET) {
-    warnings.push('SESSION_SECRET is not set; using fallback key (set this in Render dashboard for production).');
+    warnings.push('SESSION_SECRET is not set; using a random per-restart key, so sessions reset on every restart. Set it in Render.');
   }
   if (!process.env.TOKEN_ENCRYPTION_KEY) {
-    warnings.push('TOKEN_ENCRYPTION_KEY is not set; using fallback encryption key.');
+    warnings.push('TOKEN_ENCRYPTION_KEY is not set; using a random per-restart key, so stored tokens become unreadable after a restart. Set it in Render.');
   }
 
   return {
