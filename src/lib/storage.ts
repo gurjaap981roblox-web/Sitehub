@@ -47,6 +47,21 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
 
 export const DEFAULT_PROVIDERS: ProviderConfig[] = [
   {
+    id: 'anthropic',
+    name: 'Anthropic Claude',
+    baseUrl: 'https://api.anthropic.com',
+    secretKeyName: 'ANTHROPIC_API_KEY',
+    models: [
+      { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5 (Default)', tags: ['general', 'coding', 'vision', 'fast'] },
+      { id: 'claude-opus-5-5', name: 'Claude Opus 5.5 (Most Capable)', tags: ['general', 'coding', 'vision'] },
+      { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5 (Fastest)', tags: ['general', 'fast'] },
+    ],
+    status: 'untested',
+    callsToday: 0,
+    latencyMs: 0,
+    errorRate: 0,
+  },
+  {
     id: 'gemini',
     name: 'Google Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com',
@@ -123,8 +138,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'planner',
     label: 'Planner & Architect',
     description: 'Generates comprehensive site architecture, layout maps, and feature plans.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'nemotron-ultra', model: 'nvidia/nemotron-3-ultra' },
       { provider: 'kira-general', model: 'kira-general-strong' },
@@ -135,8 +150,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'reviewer',
     label: 'Reviewer & Auditor',
     description: 'Audits responsive layouts, accessibility, contrast, and performance.',
-    primaryProvider: 'nemotron-ultra',
-    primaryModel: 'nvidia/nemotron-3-ultra',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-opus-5-5',
     fallbackChain: [
       { provider: 'gemini', model: 'gemini-3.8-flash' },
       { provider: 'kira-general', model: 'kira-general-strong' },
@@ -147,8 +162,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'copywriter',
     label: 'Copywriter & Translator',
     description: 'Generates marketing copy, headlines, and Hindi / Punjabi translations.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'kira-general', model: 'kira-general-strong' },
       { provider: 'nemotron-ultra', model: 'nvidia/nemotron-3-ultra' },
@@ -159,8 +174,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'builder',
     label: 'Builder (Site AST & Patches)',
     description: 'Generates structured JSON AST nodes and surgical document patches.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'kira-coding', model: 'deepseek-v4.1-flash' },
       { provider: 'nemotron-ultra', model: 'nvidia/nemotron-3-ultra' },
@@ -171,8 +186,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'code-writer',
     label: 'Code-Writer & Code-Fixer',
     description: 'Writes clean TSX, Tailwind CSS, custom blocks, and fixes browser console errors.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'kira-coding', model: 'deepseek-v4.1-flash' },
       { provider: 'kira-coding', model: 'glm-5.1' },
@@ -183,8 +198,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'fast-helper',
     label: 'Fast Helper (Micro-Edits)',
     description: 'Single-sentence tweaks, renames, style token shifts, and quick checks.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'kira-general', model: 'kira-general-fast' },
       { provider: 'mock-provider', model: 'mock-smart-builder' },
@@ -194,8 +209,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'vision',
     label: 'Vision & Reference Analysis',
     description: 'Analyzes design screenshots and layout inspirations.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'kira-general', model: 'kira-vision' },
       { provider: 'mock-provider', model: 'mock-smart-builder' },
@@ -205,8 +220,8 @@ export const DEFAULT_MODEL_ROUTES: ModelRouteConfig[] = [
     role: 'image',
     label: 'Image Generator',
     description: 'Creates custom illustrations or falls back to curated Unsplash placeholders.',
-    primaryProvider: 'gemini',
-    primaryModel: 'gemini-3.8-flash',
+    primaryProvider: 'anthropic',
+    primaryModel: 'claude-sonnet-5-5',
     fallbackChain: [
       { provider: 'mock-provider', model: 'mock-smart-builder' },
     ],
@@ -245,6 +260,17 @@ export const INITIAL_SECRETS: SecretItem[] = [
     status: 'Untested',
     note: 'NVIDIA Nemotron 3 Ultra for architecture and code review',
     usedBy: ['Nemotron 3 Ultra Provider'],
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'sec-anthropic',
+    name: 'ANTHROPIC_API_KEY',
+    category: 'AI key',
+    scope: 'App',
+    last4: 'none',
+    status: 'Untested',
+    note: 'Claude API key from console.anthropic.com (primary AI provider)',
+    usedBy: ['Anthropic Claude Provider'],
     createdAt: new Date().toISOString(),
   },
   {
@@ -349,7 +375,12 @@ export class StorageService {
   }
 
   static getSecrets(): SecretItem[] {
-    return this.get<SecretItem[]>(STORAGE_KEYS.SECRETS, INITIAL_SECRETS);
+    const list = this.get<SecretItem[]>(STORAGE_KEYS.SECRETS, INITIAL_SECRETS);
+    if (!list.some(s => s.name === 'ANTHROPIC_API_KEY')) {
+      const claude = INITIAL_SECRETS.find(s => s.name === 'ANTHROPIC_API_KEY');
+      if (claude) return [claude, ...list];
+    }
+    return list;
   }
 
   static saveSecrets(secrets: SecretItem[]): void {
@@ -357,7 +388,9 @@ export class StorageService {
   }
 
   static getProviders(): ProviderConfig[] {
-    return this.get<ProviderConfig[]>(STORAGE_KEYS.PROVIDERS, DEFAULT_PROVIDERS);
+    const list = this.get<ProviderConfig[]>(STORAGE_KEYS.PROVIDERS, DEFAULT_PROVIDERS);
+    if (!list.some(p => p.id === 'anthropic')) return [DEFAULT_PROVIDERS[0], ...list];
+    return list;
   }
 
   static saveProviders(providers: ProviderConfig[]): void {

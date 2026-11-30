@@ -22,7 +22,7 @@ export interface ChatRequest {
   maxOutputTokens?: number;
   topP?: number;
   topK?: number;
-  thinkingLevel?: 'none' | 'low' | 'medium' | 'high';
+  thinkingLevel?: 'none' | 'low' | 'medium' | 'high' | 'max';
   tools?: {
     webSearch?: boolean;
     codeExecution?: boolean;
@@ -669,7 +669,9 @@ CRITICAL RULES:
           claudeModel,
           req.messages.map(m => ({ role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant', content: m.content })),
           chatSystem,
-          req.maxOutputTokens || 4000
+          req.maxOutputTokens || 4000,
+          120000,
+          AiProviderRegistry.effortFromThinkingLevel(req.thinkingLevel)
         );
         if (result.content) {
           responseText = result.content;
@@ -775,7 +777,9 @@ CRITICAL RULES:
           req.messages.map(m => ({ role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant', content: m.content })),
           req.systemInstruction ||
             'You are SiteHub Studio AI. Stream code and architectural insights clearly and progressively.',
-          req.maxOutputTokens || 4000
+          req.maxOutputTokens || 4000,
+          120000,
+          AiProviderRegistry.effortFromThinkingLevel(req.thinkingLevel)
         );
         if (result.content) {
           fullText = result.content;

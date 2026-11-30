@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ChatMessage, RunSettings, SiteDocument } from '../types/site';
+import { GetCodeModal } from './GetCodeModal';
 
 interface ChatWorkspaceProps {
   messages: ChatMessage[];
@@ -51,6 +52,7 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
   const [inputText, setInputText] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isGetCodeOpen, setIsGetCodeOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Auto-scroll to bottom of conversation
@@ -126,6 +128,15 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
           </span>
         </div>
 
+        <div className="flex items-center gap-1">
+        <button
+          onClick={() => setIsGetCodeOpen(true)}
+          title="Get API code for this conversation"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] text-[#A1A8B8] hover:text-[#F3F5FA] hover:bg-[#191D29] border border-[#292E3D] transition-colors"
+        >
+          <Code2 className="w-3.5 h-3.5 text-[#8B9BFF]" />
+          <span>Get code</span>
+        </button>
         {messages.length > 0 && (
           <button
             onClick={onClearConversation}
@@ -135,7 +146,16 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
             <span>Clear Thread</span>
           </button>
         )}
+        </div>
       </div>
+
+      <GetCodeModal
+        isOpen={isGetCodeOpen}
+        onClose={() => setIsGetCodeOpen(false)}
+        settings={runSettings}
+        messages={messages}
+        draft={inputText}
+      />
 
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-6">

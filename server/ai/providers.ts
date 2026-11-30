@@ -22,6 +22,8 @@ export interface ProviderCallResult {
   isFallback?: boolean;
 }
 
+export type ClaudeEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
 export interface ResolvedAiKeys {
   anthropicKey?: string;
   kiraKey?: string;
@@ -79,6 +81,25 @@ export class AiProviderRegistry {
   }
 
   /**
+   * Maps SiteHub's "thinking level" setting to Claude's effort control.
+   * Current Claude models think adaptively and reject temperature/top_p/top_k,
+   * so effort is the knob for depth vs. speed/cost.
+   */
+  static effortFromThinkingLevel(level?: string): ClaudeEffort | undefined {
+    if (!level) return undefined;
+    if (level === 'none' || level === 'low') return 'low';
+    if (level === 'medium') return 'medium';
+    if (level === 'high') return 'high';
+    if (level === 'max') return 'max';
+    return undefined;
+  }
+
+  /** Models that support server-side refusal fallbacks (Haiku 5.5 does not). */
+  private static supportsServerFallback(model: string): boolean {
+    return /^claude-(opus-5-5|sonnet-5-5|opus-5|fable-5)/.test(model);
+  }
+
+  /**
    * Calls the Anthropic Messages API directly (no SDK dependency needed).
    */
   static async callClaude(
@@ -87,7 +108,8 @@ export class AiProviderRegistry {
     messages: LlmMessage[],
     systemInstruction?: string,
     maxTokens: number = 8000,
-    timeoutMs: number = 90000
+    timeoutMs: number = 90000,
+    effort?: ClaudeEffort
   ): Promise<{ content: string; tokensIn?: number; tokensOut?: number }> {
     const system = systemInstruction || messages.find(m => m.role === 'system')?.content;
     const convo = messages
@@ -100,17 +122,24 @@ export class AiProviderRegistry {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      const useFallback = this.supportsServerFallback(model);
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      };
+      // If the model declines a request, let the API retry it on a suitable fallback model.
+      if (useFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+
       const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-        },
+        headers,
         body: JSON.stringify({
           model,
           max_tokens: maxTokens,
           ...(system ? { system } : {}),
+          ...(effort ? { output_config: { effort } } : {}),
+          ...(useFallback ? { fallbacks: 'default' } : {}),
           messages: convo,
         }),
         signal: controller.signal,
@@ -122,6 +151,10 @@ export class AiProviderRegistry {
       }
 
       const data: any = await response.json();
+      if (data.stop_reason === 'refusal') {
+        const category = data.stop_details?.category ? ` (${data.stop_details.category})` : '';
+        throw new Error(`Claude declined this request${category}. Try rephrasing the prompt.`);
+      }
       const content = Array.isArray(data.content)
         ? data.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('')
         : '';

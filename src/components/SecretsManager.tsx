@@ -117,7 +117,8 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
     setTestResult(null);
 
     let provider = 'google';
-    if (secret.name.includes('NEMOTRON')) provider = 'nemotron';
+    if (secret.name.includes('ANTHROPIC')) provider = 'anthropic';
+    else if (secret.name.includes('NEMOTRON')) provider = 'nemotron';
     else if (secret.name.includes('KIRA')) provider = 'kira';
     else if (secret.name.includes('OPENAI')) provider = 'openai';
     else if (secret.name.includes('DEEPSEEK')) provider = 'deepseek';

@@ -102,13 +102,11 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               disabled={isGenerating}
               className="text-xs bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-neutral-300 focus:outline-none focus:border-indigo-500 font-medium"
             >
-              <option value="auto">⚡ Auto (Smart Router)</option>
-              <option value="gemini">Google Gemini 3.8 Flash (High-Speed & Code)</option>
-              <option value="nemotron">Nemotron 3 Ultra (Architecture & Planner)</option>
-              <option value="deepseek">DeepSeek V4.1 Flash (Coding Fast)</option>
-              <option value="glm">GLM 5.1 (Stronger Coding)</option>
-              <option value="general">Kira General Strong</option>
-              <option value="mock">Built-in Mock AI (Free / Offline)</option>
+              <option value="auto">⚡ Auto (Claude Sonnet 5.5)</option>
+              <option value="claude-opus-5-5">Claude Opus 5.5 (Most Capable)</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Fast & Capable)</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 (Fastest)</option>
+              <option value="mock-smart-builder">Built-in Demo Builder (Free / Offline)</option>
             </select>
           </div>
 

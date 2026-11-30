@@ -24,7 +24,7 @@ export interface RunSettings {
   maxOutputTokens: number;
   topP: number;
   topK: number;
-  thinkingLevel: 'none' | 'low' | 'medium' | 'high';
+  thinkingLevel: 'none' | 'low' | 'medium' | 'high' | 'max';
   tools: {
     webSearch: boolean;
     codeExecution: boolean;

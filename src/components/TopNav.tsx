@@ -91,7 +91,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   isMobileAiOpen,
   isRunSettingsOpen,
   onToggleRunSettings,
-  selectedModel = 'gemini-3.8-flash',
+  selectedModel = 'claude-sonnet-5-5',
   hasValidApiKey = true,
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);

@@ -553,6 +553,7 @@ apiRouter.post('/ai/test-key', async (req, res) => {
 
 apiRouter.get('/ai/status', (req, res) => {
   res.json({
+    anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
     gemini: Boolean(process.env.GEMINI_API_KEY),
     nemotron: Boolean(process.env.NEMOTRON_API_KEY),
     kiraCode: Boolean(process.env.KIRA_CODE_API_KEY),
@@ -692,6 +693,14 @@ apiRouter.get('/secrets', (req, res) => {
       last4: getLast4(process.env.NEMOTRON_API_KEY),
       status: process.env.NEMOTRON_API_KEY ? 'Connected' : 'Not connected',
       note: 'NVIDIA Nemotron 3 Ultra for second-opinion review & architecture',
+    },
+    {
+      name: 'ANTHROPIC_API_KEY',
+      category: 'AI key',
+      scope: 'App',
+      last4: getLast4(process.env.ANTHROPIC_API_KEY),
+      status: process.env.ANTHROPIC_API_KEY ? 'Connected' : 'Not connected',
+      note: 'Claude API key (console.anthropic.com) — primary AI provider',
     },
     {
       name: 'GEMINI_API_KEY',

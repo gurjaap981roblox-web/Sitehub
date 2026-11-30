@@ -47,6 +47,9 @@ export class AiRouterService {
   // Resolve best model and provider for a given role
   static resolveRoute(role: ModelRole, userPinnedModel?: string): { providerId: string; modelId: string; label: string } {
     if (userPinnedModel && userPinnedModel !== 'auto') {
+      if (userPinnedModel.startsWith('claude')) {
+        return { providerId: 'anthropic', modelId: userPinnedModel, label: userPinnedModel };
+      }
       if (userPinnedModel.includes('gemini')) {
         return { providerId: 'gemini', modelId: 'gemini-3.8-flash', label: 'Google Gemini 3.8 Flash' };
       }
@@ -70,7 +73,7 @@ export class AiRouterService {
     const routes = StorageService.getModelRoutes();
     const route = routes.find(r => r.role === role);
     if (!route) {
-      return { providerId: 'gemini', modelId: 'gemini-3.8-flash', label: 'Google Gemini 3.8 Flash' };
+      return { providerId: 'anthropic', modelId: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' };
     }
 
     return {

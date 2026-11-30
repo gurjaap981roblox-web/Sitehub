@@ -23,7 +23,7 @@ import { RunSettings } from '../types/site';
 export interface ModelOption {
   id: string;
   name: string;
-  provider: 'google' | 'nvidia' | 'kira' | 'openai';
+  provider: 'anthropic' | 'google' | 'nvidia' | 'kira' | 'openai';
   providerLabel: string;
   description: string;
   contextWindow: string;
@@ -36,9 +36,62 @@ export interface ModelOption {
   isDefault: boolean;
   supportsThinking: boolean;
   supportsTemperature: boolean;
+  /** Legacy providers only run when the server sets ALLOW_NON_CLAUDE_PROVIDERS=true. */
+  legacy?: boolean;
 }
 
 export const SUPPORTED_MODELS: ModelOption[] = [
+  {
+    id: 'claude-sonnet-5-5',
+    name: 'Claude Sonnet 5.5',
+    provider: 'anthropic',
+    providerLabel: 'Anthropic Claude',
+    description: 'Fast, highly capable model for everyday coding, website generation, and chat. SiteHub default.',
+    contextWindow: '1,000,000 tokens',
+    maxOutputTokens: 32768,
+    modalities: ['Text', 'Code', 'Images'],
+    capabilities: ['Adaptive Thinking', 'Effort Control', 'Tool Use', 'Structured JSON'],
+    recommendedFor: 'Default model for chat, streaming, and full website generation',
+    latency: 'Fast',
+    pricingFact: '$2 / $10 per 1M input / output tokens',
+    isDefault: true,
+    supportsThinking: true,
+    supportsTemperature: false,
+  },
+  {
+    id: 'claude-opus-5-5',
+    name: 'Claude Opus 5.5',
+    provider: 'anthropic',
+    providerLabel: 'Anthropic Claude',
+    description: 'Most capable Opus model for complex multi-page apps, deep refactoring, and hard debugging.',
+    contextWindow: '1,000,000 tokens',
+    maxOutputTokens: 32768,
+    modalities: ['Text', 'Code', 'Images'],
+    capabilities: ['Adaptive Thinking', 'Effort Control', 'Tool Use', 'Structured JSON'],
+    recommendedFor: 'Complex architectures and high-stakes code generation',
+    latency: 'Moderate',
+    pricingFact: '$4 / $20 per 1M input / output tokens',
+    isDefault: false,
+    supportsThinking: true,
+    supportsTemperature: false,
+  },
+  {
+    id: 'claude-haiku-5-5',
+    name: 'Claude Haiku 5.5',
+    provider: 'anthropic',
+    providerLabel: 'Anthropic Claude',
+    description: 'Fastest and cheapest Claude model for quick edits, copywriting, and translations.',
+    contextWindow: '1,000,000 tokens',
+    maxOutputTokens: 32768,
+    modalities: ['Text', 'Code', 'Images'],
+    capabilities: ['Adaptive Thinking', 'Effort Control', 'Tool Use'],
+    recommendedFor: 'Micro-edits, copy, translations, and high-volume tasks',
+    latency: 'Fastest',
+    pricingFact: '$0.10 / $0.50 per 1M input / output tokens (prompts up to 100K)',
+    isDefault: false,
+    supportsThinking: true,
+    supportsTemperature: false,
+  },
   {
     id: 'gemini-3.8-flash',
     name: 'Gemini 3.8 Flash',
@@ -52,9 +105,10 @@ export const SUPPORTED_MODELS: ModelOption[] = [
     recommendedFor: 'Default model for real-time chat, token streaming, and full website generation',
     latency: '~240ms TTFT',
     pricingFact: 'Google GenAI Standard Tier (verified 2026)',
-    isDefault: true,
+    isDefault: false,
     supportsThinking: true,
     supportsTemperature: true,
+    legacy: true,
   },
   {
     id: 'gemini-4-argon',
@@ -72,6 +126,7 @@ export const SUPPORTED_MODELS: ModelOption[] = [
     isDefault: false,
     supportsThinking: true,
     supportsTemperature: true,
+    legacy: true,
   },
   {
     id: 'nvidia/nemotron-3-ultra',
@@ -89,6 +144,7 @@ export const SUPPORTED_MODELS: ModelOption[] = [
     isDefault: false,
     supportsThinking: false,
     supportsTemperature: true,
+    legacy: true,
   },
   {
     id: 'deepseek-v4.1-flash',
@@ -106,12 +162,13 @@ export const SUPPORTED_MODELS: ModelOption[] = [
     isDefault: false,
     supportsThinking: false,
     supportsTemperature: true,
+    legacy: true,
   },
 ];
 
 export const DEFAULT_RUN_SETTINGS: RunSettings = {
-  model: 'gemini-3.8-flash',
-  provider: 'google',
+  model: 'claude-sonnet-5-5',
+  provider: 'anthropic',
   temperature: 0.7,
   maxOutputTokens: 4096,
   topP: 0.95,
@@ -228,15 +285,16 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
               onChange={e => handleModelChange(e.target.value)}
               className="w-full bg-[#131620] border border-[#292E3D] rounded-lg px-3 py-2 text-xs text-[#F3F5FA] font-medium appearance-none focus:outline-none focus:border-[#8B9BFF] transition-colors pr-8 cursor-pointer"
             >
-              <optgroup label="Google Gemini">
-                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast & Agentic)</option>
-                <option value="gemini-4-argon">Gemini 4 Argon (Deep Reasoning)</option>
+              <optgroup label="Anthropic Claude">
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Default · Fast & Capable)</option>
+                <option value="claude-opus-5-5">Claude Opus 5.5 (Most Capable)</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 (Fastest · Cheapest)</option>
               </optgroup>
-              <optgroup label="NVIDIA NIM">
-                <option value="nvidia/nemotron-3-ultra">Nemotron 3 Ultra (Audits & Spec)</option>
-              </optgroup>
-              <optgroup label="KiraAI Coding">
-                <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash (Code Engine)</option>
+              <optgroup label="Legacy (server must allow non-Claude providers)">
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+                <option value="gemini-4-argon">Gemini 4 Argon</option>
+                <option value="nvidia/nemotron-3-ultra">Nemotron 3 Ultra</option>
+                <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
               </optgroup>
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-[#737C90] absolute right-3 top-3 pointer-events-none" />
@@ -268,8 +326,8 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
                   <span className="text-[#F3F5FA]">{currentModel.latency}</span>
                 </div>
                 <div>
-                  <span className="text-[#737C90]">Pricing: </span>
-                  <span className="text-[#F3F5FA]">Verified Tier</span>
+                  <span className="text-[#737C90]">Provider: </span>
+                  <span className="text-[#F3F5FA]">{currentModel.legacy ? 'Legacy' : 'Primary'}</span>
                 </div>
               </div>
               <div className="text-[9px] text-[#737C90] pt-1 border-t border-[#292E3D]/60">
@@ -279,7 +337,8 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
           )}
         </div>
 
-        {/* Temperature Slider */}
+        {/* Temperature Slider (Claude models control depth with Effort instead) */}
+        {currentModel.supportsTemperature && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA] flex items-center gap-1.5">
@@ -309,6 +368,7 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
             <span>2.0 (Creative)</span>
           </div>
         </div>
+        )}
 
         {/* Token Limits */}
         <div className="space-y-2">
@@ -340,14 +400,17 @@ export const RunSettingsPanel: React.FC<RunSettingsPanelProps> = ({
           </div>
         </div>
 
-        {/* Thinking / Reasoning Mode (For supported Gemini models) */}
+        {/* Thinking / Effort (Claude: adaptive thinking, depth set by effort) */}
         {currentModel.supportsThinking && (
           <div className="space-y-2">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA]">
-              Reasoning & Thinking
+              {currentModel.provider === 'anthropic' ? 'Effort' : 'Reasoning & Thinking'}
             </label>
             <div className="grid grid-cols-4 gap-1 p-1 bg-[#131620] border border-[#292E3D] rounded-lg">
-              {(['none', 'low', 'medium', 'high'] as const).map(level => (
+              {(currentModel.provider === 'anthropic'
+                ? (['low', 'medium', 'high', 'max'] as const)
+                : (['none', 'low', 'medium', 'high'] as const)
+              ).map(level => (
                 <button
                   key={level}
                   onClick={() => onChangeSettings({ ...settings, thinkingLevel: level })}
