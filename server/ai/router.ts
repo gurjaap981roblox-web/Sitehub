@@ -4,12 +4,12 @@
  */
 
 import { GoogleGenAI } from '@google/genai';
-import { AiProviderRegistry, LlmMessage } from './providers';
-import { extractJsonFromText } from './json';
-import { SiteDocumentSchema, SurgicalPatchSchema } from './schemas';
-import { FULL_SITE_SYNTHESIS_SYSTEM_PROMPT, SURGICAL_PATCH_SYSTEM_PROMPT } from './prompts';
-import { UniversalEngine } from './universalEngine';
-import { SiteDocument } from '../../src/types/site';
+import { AiProviderRegistry, LlmMessage } from './providers.js';
+import { extractJsonFromText } from './json.js';
+import { SiteDocumentSchema, SurgicalPatchSchema } from './schemas.js';
+import { FULL_SITE_SYNTHESIS_SYSTEM_PROMPT, SURGICAL_PATCH_SYSTEM_PROMPT } from './prompts.js';
+import { UniversalEngine } from './universalEngine.js';
+import { SiteDocument } from '../../src/types/site.js';
 
 export interface GenerationProgressStep {
   step: string;
@@ -275,6 +275,25 @@ export class AiRouter {
   static async testKey(provider: string, key: string): Promise<{ success: boolean; latencyMs: number; message: string }> {
     const startTime = performance.now();
     try {
+      if (provider === 'anthropic' || provider === 'claude') {
+        const claudeKey =
+          key === 'configured_in_environment' ? process.env.ANTHROPIC_API_KEY?.trim() || '' : key;
+        if (!claudeKey) {
+          return { success: false, latencyMs: 0, message: 'No Claude API key found. Add ANTHROPIC_API_KEY.' };
+        }
+        const result = await AiProviderRegistry.callClaude(
+          claudeKey,
+          AiProviderRegistry.defaultClaudeModel(),
+          [{ role: 'user', content: 'Reply with the single word: ok' }],
+          undefined,
+          16,
+          20000,
+          'low'
+        );
+        const latencyMs = Math.round(performance.now() - startTime);
+        return { success: Boolean(result.content), latencyMs, message: `Connected to Claude (${latencyMs}ms)` };
+      }
+
       if (provider === 'gemini' || provider === 'google') {
         const ai = new GoogleGenAI({ apiKey: key });
         await ai.models.generateContent({

@@ -22,7 +22,10 @@ export interface ProviderCallResult {
   isFallback?: boolean;
 }
 
+export type ClaudeEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
 export interface ResolvedAiKeys {
+  anthropicKey?: string;
   kiraKey?: string;
   kiraCodeKey?: string;
   nemotronKey?: string;
@@ -41,6 +44,7 @@ export class AiProviderRegistry {
     };
 
     return {
+      anthropicKey: fromClient('ANTHROPIC_API_KEY') || process.env.ANTHROPIC_API_KEY?.trim(),
       kiraKey: fromClient('KIRA_API_KEY') || process.env.KIRA_API_KEY?.trim(),
       kiraCodeKey: fromClient('KIRA_CODE_API_KEY') || process.env.KIRA_CODE_API_KEY?.trim(),
       nemotronKey: fromClient('NEMOTRON_API_KEY') || process.env.NEMOTRON_API_KEY?.trim(),
@@ -54,12 +58,110 @@ export class AiProviderRegistry {
    */
   static getAvailableProviders(keys: ResolvedAiKeys): string[] {
     const available: string[] = [];
+    if (keys.anthropicKey) available.push('claude');
+    if (!this.nonClaudeAllowed()) return available;
     if (keys.kiraCodeKey) available.push('kira-coding');
     if (keys.kiraKey) available.push('kira-general');
     if (keys.nemotronKey) available.push('nemotron-ultra');
     if (keys.geminiKey) available.push('gemini');
     if (keys.openaiKey) available.push('openai');
     return available;
+  }
+
+  /**
+   * Founder policy: Claude is the only AI provider unless ALLOW_NON_CLAUDE_PROVIDERS=true.
+   * The other provider code stays in place but is not called by default.
+   */
+  static nonClaudeAllowed(): boolean {
+    return process.env.ALLOW_NON_CLAUDE_PROVIDERS === 'true';
+  }
+
+  static defaultClaudeModel(): string {
+    return process.env.CLAUDE_MODEL?.trim() || 'claude-sonnet-5-5';
+  }
+
+  /**
+   * Maps SiteHub's "thinking level" setting to Claude's effort control.
+   * Current Claude models think adaptively and reject temperature/top_p/top_k,
+   * so effort is the knob for depth vs. speed/cost.
+   */
+  static effortFromThinkingLevel(level?: string): ClaudeEffort | undefined {
+    if (!level) return undefined;
+    if (level === 'none' || level === 'low') return 'low';
+    if (level === 'medium') return 'medium';
+    if (level === 'high') return 'high';
+    if (level === 'max') return 'max';
+    return undefined;
+  }
+
+  /** Models that support server-side refusal fallbacks (Haiku 5.5 does not). */
+  private static supportsServerFallback(model: string): boolean {
+    return /^claude-(opus-5-5|sonnet-5-5|opus-5|fable-5)/.test(model);
+  }
+
+  /**
+   * Calls the Anthropic Messages API directly (no SDK dependency needed).
+   */
+  static async callClaude(
+    apiKey: string,
+    model: string,
+    messages: LlmMessage[],
+    systemInstruction?: string,
+    maxTokens: number = 8000,
+    timeoutMs: number = 90000,
+    effort?: ClaudeEffort
+  ): Promise<{ content: string; tokensIn?: number; tokensOut?: number }> {
+    const system = systemInstruction || messages.find(m => m.role === 'system')?.content;
+    const convo = messages
+      .filter(m => m.role !== 'system')
+      .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+    if (convo.length === 0 || convo[0].role !== 'user') {
+      convo.unshift({ role: 'user', content: 'Continue.' });
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const useFallback = this.supportsServerFallback(model);
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      };
+      // If the model declines a request, let the API retry it on a suitable fallback model.
+      if (useFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          ...(system ? { system } : {}),
+          ...(effort ? { output_config: { effort } } : {}),
+          ...(useFallback ? { fallbacks: 'default' } : {}),
+          messages: convo,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => '');
+        throw new Error(`Claude API returned HTTP ${response.status}: ${errorText.slice(0, 300)}`);
+      }
+
+      const data: any = await response.json();
+      if (data.stop_reason === 'refusal') {
+        const category = data.stop_details?.category ? ` (${data.stop_details.category})` : '';
+        throw new Error(`Claude declined this request${category}. Try rephrasing the prompt.`);
+      }
+      const content = Array.isArray(data.content)
+        ? data.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('')
+        : '';
+      return { content, tokensIn: data.usage?.input_tokens, tokensOut: data.usage?.output_tokens };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /**
@@ -173,8 +275,22 @@ export class AiProviderRegistry {
 
     const targets: CallTarget[] = [];
 
+    // Claude first (founder policy: Claude is the primary/only provider)
+    if (keys.anthropicKey) {
+      const claudeModel =
+        requestedModel && requestedModel.startsWith('claude') ? requestedModel : this.defaultClaudeModel();
+      targets.push({
+        provider: 'claude',
+        model: claudeModel,
+        // Full website JSON can be large: allow 16k output tokens and 3 minutes.
+        caller: () => this.callClaude(keys.anthropicKey!, claudeModel, messages, systemInstruction, 16000, 180000),
+      });
+    }
+
+    const allowOthers = this.nonClaudeAllowed();
+
     // User explicitly requested a model
-    if (requestedModel && requestedModel !== 'auto') {
+    if (allowOthers && requestedModel && requestedModel !== 'auto') {
       if (requestedModel.includes('deepseek') || requestedModel.includes('glm')) {
         if (keys.kiraCodeKey) {
           targets.push({
@@ -214,8 +330,8 @@ export class AiProviderRegistry {
       }
     }
 
-    // Add fallback options based on available keys
-    if (keys.kiraCodeKey && !targets.some(t => t.provider === 'kira-coding')) {
+    // Add fallback options based on available keys (only when non-Claude providers are allowed)
+    if (allowOthers && keys.kiraCodeKey && !targets.some(t => t.provider === 'kira-coding')) {
       targets.push({
         provider: 'kira-coding',
         model: 'deepseek-v4.1-flash',
@@ -229,7 +345,7 @@ export class AiProviderRegistry {
       });
     }
 
-    if (keys.geminiKey && !targets.some(t => t.provider === 'gemini')) {
+    if (allowOthers && keys.geminiKey && !targets.some(t => t.provider === 'gemini')) {
       targets.push({
         provider: 'gemini',
         model: 'gemini-2.5-flash',
@@ -237,7 +353,7 @@ export class AiProviderRegistry {
       });
     }
 
-    if (keys.nemotronKey && !targets.some(t => t.provider === 'nemotron-ultra')) {
+    if (allowOthers && keys.nemotronKey && !targets.some(t => t.provider === 'nemotron-ultra')) {
       targets.push({
         provider: 'nemotron-ultra',
         model: 'nvidia/nemotron-3-ultra',
@@ -251,7 +367,7 @@ export class AiProviderRegistry {
       });
     }
 
-    if (keys.kiraKey && !targets.some(t => t.provider === 'kira-general')) {
+    if (allowOthers && keys.kiraKey && !targets.some(t => t.provider === 'kira-general')) {
       targets.push({
         provider: 'kira-general',
         model: 'kira-general-strong',
@@ -265,7 +381,7 @@ export class AiProviderRegistry {
       });
     }
 
-    if (keys.openaiKey && !targets.some(t => t.provider === 'openai')) {
+    if (allowOthers && keys.openaiKey && !targets.some(t => t.provider === 'openai')) {
       targets.push({
         provider: 'openai',
         model: 'gpt-4o',
@@ -286,7 +402,7 @@ export class AiProviderRegistry {
         provider: 'none',
         model: 'none',
         durationMs: Math.round(performance.now() - startTime),
-        error: 'NO_API_KEYS_CONFIGURED: Add KIRA_CODE_API_KEY, KIRA_API_KEY, or NEMOTRON_API_KEY in Secrets Manager.',
+        error: 'NO_API_KEYS_CONFIGURED: Set ANTHROPIC_API_KEY in the Render environment variables (Claude API key from console.anthropic.com).',
       };
     }
 

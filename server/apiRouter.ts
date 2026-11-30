@@ -5,26 +5,50 @@
  */
 
 import { Request, Response, Router } from 'express';
-import { getServerConfig } from './config';
+import { getServerConfig } from './config.js';
 import {
   decryptToken,
   encryptToken,
   generateOAuthState,
   generateSessionId,
   redactSecrets,
-} from './security/encryption';
-import { db, SessionRecord } from './storage/db';
-import { GitHubApiClient, validateRepoName } from './github/githubApi';
-import { AiService } from './ai/aiService';
-import { AiRouter } from './ai/router';
-import { supabaseStore } from './storage/supabaseStore';
+} from './security/encryption.js';
+import { SessionRecord } from './storage/db.js';
+import { repository } from './storage/repository.js';
+import { ensureDatabaseReady } from './storage/postgres.js';
+import { GitHubApiClient, validateRepoName } from './github/githubApi.js';
+import { AiService } from './ai/aiService.js';
+import { AiRouter } from './ai/router.js';
+import { supabaseStore } from './storage/supabaseStore.js';
+import { secretsVault } from './admin/secretsVault.js';
+import { aiRateLimit } from './admin/aiRateLimit.js';
+import { adminRouter } from './admin/adminRouter.js';
 
 export const apiRouter = Router();
+
+// Apply API keys/settings saved from the Control Panel (cached; refreshes every 30s).
+// Create Neon/Postgres tables on first use (no-op without DATABASE_URL), then
+// apply API keys/settings saved from the Control Panel (cached; refreshes every 30s).
+apiRouter.use(async (_req, _res, next) => {
+  try {
+    await ensureDatabaseReady();
+  } catch (err: any) {
+    console.warn('[SiteHub Database] Not ready:', err?.message);
+  }
+  await secretsVault.refresh();
+  next();
+});
+
+// Per-IP limit on paid AI endpoints (protects the Claude API budget).
+apiRouter.use('/ai', aiRateLimit);
+
+// Owner-only Control Panel API.
+apiRouter.use('/admin', adminRouter);
 
 /**
  * Session resolver middleware: extracts or provisions a secure session ID.
  */
-function resolveSession(req: Request, res: Response): SessionRecord {
+async function resolveSession(req: Request, res: Response): Promise<SessionRecord> {
   // Check cookie, X-Session-Id header, or Authorization header
   let sessionId =
     req.cookies?.sitehub_session ||
@@ -33,12 +57,12 @@ function resolveSession(req: Request, res: Response): SessionRecord {
 
   let session: SessionRecord | null = null;
   if (sessionId) {
-    session = db.getSession(sessionId);
+    session = await repository.getSession(sessionId);
   }
 
   if (!session) {
     sessionId = generateSessionId();
-    session = db.createSession(sessionId, `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
+    session = await repository.createSession(sessionId, `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
   }
 
   // Set secure cookie for cross-origin preview / production
@@ -93,9 +117,9 @@ apiRouter.get('/config', (req, res) => {
  */
 apiRouter.get('/github/status', async (req, res) => {
   try {
-    const session = resolveSession(req, res);
+    const session = await resolveSession(req, res);
     const config = getServerConfig();
-    const conn = db.getGitHubConnection(session.userId);
+    const conn = await repository.getGitHubConnection(session.userId);
 
     if (!conn) {
       return res.json({
@@ -124,7 +148,7 @@ apiRouter.get('/github/status', async (req, res) => {
     } catch (err: any) {
       // Token expired or revoked on GitHub side
       console.warn(`[GitHub Auth] Token check failed for user ${conn.username}: ${err.message}`);
-      db.deleteGitHubConnection(session.userId);
+      await repository.deleteGitHubConnection(session.userId);
       return res.json({
         isConnected: false,
         isConfigured: config.isGitHubConfigured,
@@ -142,7 +166,7 @@ apiRouter.get('/github/status', async (req, res) => {
  * 2. GET /api/github/auth-url
  * Generates OAuth state parameter and returns GitHub authorization URL.
  */
-apiRouter.get('/github/auth-url', (req, res) => {
+apiRouter.get('/github/auth-url', async (req, res) => {
   try {
     const config = getServerConfig();
     if (!config.isGitHubConfigured) {
@@ -154,11 +178,11 @@ apiRouter.get('/github/auth-url', (req, res) => {
       });
     }
 
-    const session = resolveSession(req, res);
+    const session = await resolveSession(req, res);
     const state = generateOAuthState();
 
     // Store state with 10-minute expiry
-    db.setOAuthState(session.id, state, 10 * 60 * 1000);
+    await repository.setOAuthState(session.id, state, 10 * 60 * 1000);
 
     // Determine redirect URI: allow client query override if on same origin, or use configured
     const clientRedirectUri = (req.query.redirect_uri as string) || config.githubCallbackUrl;
@@ -229,7 +253,7 @@ const handleOAuthCallback = async (req: Request, res: Response) => {
   }
 
   // Verify and consume state (CSRF Protection)
-  const stateVerification = db.verifyAndConsumeOAuthState(state as string);
+  const stateVerification = await repository.verifyAndConsumeOAuthState(state as string);
   if (!stateVerification.valid || !stateVerification.session) {
     return res.status(403).send(`
       <!doctype html>
@@ -259,7 +283,7 @@ const handleOAuthCallback = async (req: Request, res: Response) => {
     const encryptedToken = encryptToken(accessToken);
 
     // Store in persistent database
-    db.saveGitHubConnection({
+    await repository.saveGitHubConnection({
       userId: session.userId,
       githubUserId: githubUser.id,
       username: githubUser.login,
@@ -340,10 +364,10 @@ apiRouter.get('/github/callback', handleOAuthCallback);
  * 4. POST /api/github/disconnect
  * Revokes local association and clears connection record.
  */
-apiRouter.post('/github/disconnect', (req, res) => {
+apiRouter.post('/github/disconnect', async (req, res) => {
   try {
-    const session = resolveSession(req, res);
-    db.deleteGitHubConnection(session.userId);
+    const session = await resolveSession(req, res);
+    await repository.deleteGitHubConnection(session.userId);
     res.json({ success: true, message: 'GitHub account disconnected successfully.' });
   } catch (error: any) {
     res.status(500).json({ error: 'Failed to disconnect GitHub account.' });
@@ -356,8 +380,8 @@ apiRouter.post('/github/disconnect', (req, res) => {
  */
 apiRouter.get('/github/repos', async (req, res) => {
   try {
-    const session = resolveSession(req, res);
-    const conn = db.getGitHubConnection(session.userId);
+    const session = await resolveSession(req, res);
+    const conn = await repository.getGitHubConnection(session.userId);
     if (!conn) {
       return res.status(401).json({ error: 'GitHub account is not connected.' });
     }
@@ -377,8 +401,8 @@ apiRouter.get('/github/repos', async (req, res) => {
  */
 apiRouter.post('/github/repos/create', async (req, res) => {
   try {
-    const session = resolveSession(req, res);
-    const conn = db.getGitHubConnection(session.userId);
+    const session = await resolveSession(req, res);
+    const conn = await repository.getGitHubConnection(session.userId);
     if (!conn) {
       return res.status(401).json({ error: 'GitHub account is not connected.' });
     }
@@ -396,7 +420,7 @@ apiRouter.post('/github/repos/create', async (req, res) => {
     });
 
     if (siteId) {
-      db.saveRepoAssociation({
+      await repository.saveRepoAssociation({
         id: `repo-${Date.now()}`,
         userId: session.userId,
         siteId,
@@ -426,8 +450,8 @@ apiRouter.post('/github/repos/create', async (req, res) => {
  */
 apiRouter.post('/github/sync', async (req, res) => {
   try {
-    const session = resolveSession(req, res);
-    const conn = db.getGitHubConnection(session.userId);
+    const session = await resolveSession(req, res);
+    const conn = await repository.getGitHubConnection(session.userId);
     if (!conn) {
       return res.status(401).json({ error: 'GitHub account is not connected.' });
     }
@@ -454,7 +478,7 @@ apiRouter.post('/github/sync', async (req, res) => {
     );
 
     // Save history
-    db.addSyncHistory({
+    await repository.addSyncHistory({
       id: `sync-${Date.now()}`,
       repoFullName: `${repoOwner}/${repoName}`,
       commitSha: syncResult.commitSha,
@@ -480,9 +504,9 @@ apiRouter.post('/github/sync', async (req, res) => {
  * 8. GET /api/github/sync-history
  * Returns sync commit history for a repository.
  */
-apiRouter.get('/github/sync-history', (req, res) => {
+apiRouter.get('/github/sync-history', async (req, res) => {
   const repoFullName = req.query.repoFullName as string;
-  const history = db.getSyncHistory(repoFullName);
+  const history = await repository.getSyncHistory(repoFullName);
   res.json({ history });
 });
 
@@ -528,6 +552,7 @@ apiRouter.post('/ai/test-key', async (req, res) => {
 
 apiRouter.get('/ai/status', (req, res) => {
   res.json({
+    anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
     gemini: Boolean(process.env.GEMINI_API_KEY),
     nemotron: Boolean(process.env.NEMOTRON_API_KEY),
     kiraCode: Boolean(process.env.KIRA_CODE_API_KEY),
@@ -667,6 +692,14 @@ apiRouter.get('/secrets', (req, res) => {
       last4: getLast4(process.env.NEMOTRON_API_KEY),
       status: process.env.NEMOTRON_API_KEY ? 'Connected' : 'Not connected',
       note: 'NVIDIA Nemotron 3 Ultra for second-opinion review & architecture',
+    },
+    {
+      name: 'ANTHROPIC_API_KEY',
+      category: 'AI key',
+      scope: 'App',
+      last4: getLast4(process.env.ANTHROPIC_API_KEY),
+      status: process.env.ANTHROPIC_API_KEY ? 'Connected' : 'Not connected',
+      note: 'Claude API key (console.anthropic.com) — primary AI provider',
     },
     {
       name: 'GEMINI_API_KEY',

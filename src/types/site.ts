@@ -7,6 +7,7 @@ export type LanguageCode = 'en' | 'hi' | 'pa';
 export type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 export type WorkspaceTab =
+  | 'home'
   | 'chat'
   | 'stream'
   | 'media'
@@ -15,6 +16,7 @@ export type WorkspaceTab =
   | 'history'
   | 'projects'
   | 'secrets'
+  | 'control'
   | 'settings';
 
 export interface RunSettings {
@@ -24,7 +26,7 @@ export interface RunSettings {
   maxOutputTokens: number;
   topP: number;
   topK: number;
-  thinkingLevel: 'none' | 'low' | 'medium' | 'high';
+  thinkingLevel: 'none' | 'low' | 'medium' | 'high' | 'max';
   tools: {
     webSearch: boolean;
     codeExecution: boolean;

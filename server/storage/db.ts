@@ -69,7 +69,8 @@ export class DatabaseStore {
   private isLoaded: boolean = false;
 
   private constructor() {
-    const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
+    // Vercel functions can only write to /tmp (and it is wiped between instances).
+    const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/sitehub' : path.join(process.cwd(), 'data'));
     if (!fs.existsSync(dataDir)) {
       try {
         fs.mkdirSync(dataDir, { recursive: true });

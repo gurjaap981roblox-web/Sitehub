@@ -1,15 +1,66 @@
 @import "tailwindcss";
 
+/*
+ * SiteHub Studio design tokens: "Bold dark pro".
+ * Every app-chrome color comes from these tokens, so the whole studio can be re-themed here.
+ * (Generated websites in LiveSiteRenderer keep their own colors and do not use these.)
+ */
+@theme {
+  /* Surfaces, darkest to lightest (deep navy) */
+  --color-canvas: #070814;
+  --color-surface: #0c0e1d;
+  --color-surface-2: #111427;
+  --color-surface-3: #171a31;
+  --color-elevated: #1e2240;
+
+  /* Lines */
+  --color-line: #1d2140;
+  --color-line-strong: #2a2f55;
+
+  /* Text */
+  --color-fg: #f3f4fb;
+  --color-fg-2: #a3a8c3;
+  --color-fg-3: #6a7092;
+
+  /* Accent: electric blue with a violet partner */
+  --color-accent: #4f5bff;
+  --color-accent-strong: #3d48f0;
+  --color-accent-2: #8b5cf6;
+  --color-accent-fg: #9aa2ff;
+
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-devanagari: 'Noto Sans Devanagari', 'Poppins', sans-serif;
     --font-gurmukhi: 'Noto Sans Gurmukhi', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
   }
 
   body {
     font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   [lang="hi"], .lang-hi {
@@ -20,19 +71,106 @@
     font-family: var(--font-gurmukhi), var(--font-sans);
   }
 
-  /* Custom subtle scrollbar */
+  /* Slim scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(150, 150, 150, 0.2);
+    background: var(--color-line-strong);
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(150, 150, 150, 0.4);
+    background: var(--color-fg-3);
+    background-clip: padding-box;
+  }
+}
+
+@layer components {
+  /* App backdrop: faint violet/cyan glow behind the chrome */
+  .sh-backdrop {
+    background:
+      radial-gradient(1100px 560px at 30% -15%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 60%),
+      radial-gradient(800px 480px at 105% 20%, color-mix(in srgb, var(--color-accent-2) 10%, transparent), transparent 60%),
+      var(--color-canvas);
+  }
+
+  /* Glass panel */
+  .sh-glass {
+    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  /* Card with a hairline highlight on the top edge */
+  .sh-card {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-2) 100%, transparent), var(--color-surface));
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      0 1px 2px rgb(0 0 0 / 0.4);
+  }
+
+  /* Primary action: solid electric blue with a soft sheen */
+  .sh-btn-primary {
+    background: linear-gradient(180deg, #5a66ff 0%, var(--color-accent) 55%, var(--color-accent-strong) 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 8px 24px -8px color-mix(in srgb, var(--color-accent) 80%, transparent);
+    transition: filter 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+  .sh-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 10px 30px -8px color-mix(in srgb, var(--color-accent) 95%, transparent);
+  }
+  .sh-btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* Gradient text for brand moments */
+  .sh-gradient-text {
+    background: linear-gradient(100deg, #6d78ff 0%, #8f7bff 55%, var(--color-accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Small uppercase section label */
+  .sh-label {
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-fg-2);
+  }
+
+  /* Active indicator glow */
+  .sh-glow {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent),
+      0 0 24px -4px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

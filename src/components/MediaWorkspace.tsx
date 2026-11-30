@@ -105,17 +105,17 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B0D12] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col h-full overflow-hidden select-none">
       {/* Media Studio Header */}
-      <div className="h-12 px-6 border-b border-[#292E3D] flex items-center justify-between shrink-0 bg-[#0F1118]/80 backdrop-blur-md">
+      <div className="h-12 px-6 border-b border-line flex items-center justify-between shrink-0 bg-surface/80 backdrop-blur-md">
         <div className="flex items-center gap-2 text-xs">
-          <ImagePlus className="w-4 h-4 text-[#8B9BFF]" />
-          <span className="font-bold text-[#F3F5FA]">AI Media Studio</span>
-          <span className="text-[#737C90]">·</span>
-          <span className="text-[#A1A8B8]">Visual Assets & Photography Generator</span>
+          <ImagePlus className="w-4 h-4 text-accent-fg" />
+          <span className="font-bold text-fg">AI Media Studio</span>
+          <span className="text-fg-3">·</span>
+          <span className="text-fg-2">Visual Assets & Photography Generator</span>
         </div>
-        <div className="text-xs text-[#737C90] font-mono">
-          Target: <span className="text-[#F3F5FA]">{currentSite.name}</span>
+        <div className="text-xs text-fg-3 font-mono">
+          Target: <span className="text-fg">{currentSite.name}</span>
         </div>
       </div>
 
@@ -124,12 +124,12 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
         {/* Generator Controls Card */}
         <form
           onSubmit={handleGenerate}
-          className="p-5 rounded-2xl bg-[#131620] border border-[#292E3D] space-y-4 shadow-xl"
+          className="p-5 rounded-2xl bg-surface-2 border border-line space-y-4 shadow-xl"
         >
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#F3F5FA] flex items-center gap-1.5">
+            <label className="sh-label flex items-center gap-1.5">
               <span>Visual Asset Prompt</span>
-              <span className="text-[#737C90] font-normal lowercase">(website hero, cards, illustrations)</span>
+              <span className="text-fg-3 font-normal lowercase">(website hero, cards, illustrations)</span>
             </label>
             <textarea
               rows={2}
@@ -137,15 +137,15 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
               onChange={e => setPrompt(e.target.value)}
               disabled={isGenerating}
               placeholder="e.g. Modernist coffee roastery interior with warm sunlight and artisan espresso bar..."
-              className="w-full bg-[#0B0D12] border border-[#292E3D] rounded-xl p-3 text-xs text-[#F3F5FA] placeholder-[#737C90] resize-none focus:outline-none focus:border-[#8B9BFF]"
+              className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-fg placeholder-fg-3 resize-none focus:outline-none focus:border-accent"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Style Selector */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase text-[#A1A8B8]">Style</label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#0B0D12] border border-[#292E3D] rounded-xl text-[11px]">
+              <label className="text-[10px] font-bold uppercase text-fg-2">Style</label>
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-canvas border border-line rounded-xl text-[11px]">
                 {(['photorealistic', 'minimalist', 'editorial', 'isometric', 'vector'] as const).map(s => (
                   <button
                     key={s}
@@ -153,8 +153,8 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
                     onClick={() => setStyle(s)}
                     className={`py-1.5 px-2 capitalize rounded-lg transition-colors ${
                       style === s
-                        ? 'bg-[#8B9BFF] text-black font-bold'
-                        : 'text-[#737C90] hover:text-[#F3F5FA]'
+                        ? 'sh-btn-primary font-bold'
+                        : 'text-fg-3 hover:text-fg'
                     }`}
                   >
                     {s}
@@ -165,8 +165,8 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
 
             {/* Aspect Ratio Selector */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase text-[#A1A8B8]">Aspect Ratio</label>
-              <div className="grid grid-cols-4 gap-1.5 p-1 bg-[#0B0D12] border border-[#292E3D] rounded-xl text-[11px]">
+              <label className="text-[10px] font-bold uppercase text-fg-2">Aspect Ratio</label>
+              <div className="grid grid-cols-4 gap-1.5 p-1 bg-canvas border border-line rounded-xl text-[11px]">
                 {(['16:9', '1:1', '4:3', '9:16'] as const).map(ratio => (
                   <button
                     key={ratio}
@@ -174,8 +174,8 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
                     onClick={() => setAspectRatio(ratio)}
                     className={`py-1.5 px-2 rounded-lg transition-colors font-mono ${
                       aspectRatio === ratio
-                        ? 'bg-[#8B9BFF] text-black font-bold'
-                        : 'text-[#737C90] hover:text-[#F3F5FA]'
+                        ? 'sh-btn-primary font-bold'
+                        : 'text-fg-3 hover:text-fg'
                     }`}
                   >
                     {ratio}
@@ -185,14 +185,14 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-[#292E3D]/60">
-            <span className="text-[10px] text-[#737C90]">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60">
+            <span className="text-[10px] text-fg-3">
               Assets are optimized for high-resolution responsive web displays.
             </span>
             <button
               type="submit"
               disabled={isGenerating || !prompt.trim()}
-              className="px-4 py-2 rounded-xl bg-[#8B9BFF] hover:bg-[#A5B4FC] disabled:opacity-40 text-black font-semibold text-xs flex items-center gap-1.5 transition-all shadow-lg shadow-[#8B9BFF]/20"
+              className="px-4 py-2 rounded-xl sh-btn-primary disabled:opacity-40 font-semibold text-xs flex items-center gap-1.5 transition-all shadow-lg shadow-accent/20"
             >
               <Wand2 className="w-3.5 h-3.5" />
               <span>{isGenerating ? 'Generating Asset...' : 'Generate Visual Asset'}</span>
@@ -203,38 +203,38 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
         {/* Generated Assets Gallery */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#F3F5FA]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-fg">
               Generated Assets & Photography ({generatedAssets.length})
             </h2>
-            <span className="text-[10px] text-[#737C90]">1-click assign to project</span>
+            <span className="text-[10px] text-fg-3">1-click assign to project</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {generatedAssets.map(asset => (
               <div
                 key={asset.id}
-                className="rounded-2xl bg-[#131620] border border-[#292E3D] overflow-hidden group hover:border-[#8B9BFF]/60 transition-all shadow-xl flex flex-col"
+                className="rounded-2xl bg-surface-2 border border-line overflow-hidden group hover:border-accent/60 transition-all shadow-xl flex flex-col"
               >
-                <div className="aspect-video w-full bg-[#0B0D12] relative overflow-hidden">
+                <div className="aspect-video w-full bg-canvas relative overflow-hidden">
                   <img
                     src={asset.url}
                     alt={asset.prompt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[9px] font-mono text-[#F3F5FA]">
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[9px] font-mono text-fg">
                     {asset.style}
                   </div>
                 </div>
 
                 <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3">
-                  <p className="text-[11px] text-[#A1A8B8] line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-fg-2 line-clamp-2 leading-relaxed">
                     {asset.prompt}
                   </p>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#292E3D]/60 text-xs">
+                  <div className="flex items-center justify-between pt-2 border-t border-line/60 text-xs">
                     <button
                       onClick={() => handleCopyUrl(asset.url, asset.id)}
-                      className="text-[10px] text-[#737C90] hover:text-[#F3F5FA] flex items-center gap-1"
+                      className="text-[10px] text-fg-3 hover:text-fg flex items-center gap-1"
                     >
                       {copiedId === asset.id ? (
                         <>
@@ -254,7 +254,7 @@ export const MediaWorkspace: React.FC<MediaWorkspaceProps> = ({
                       className={`px-3 py-1 rounded-lg text-[10px] font-semibold transition-colors flex items-center gap-1 ${
                         asset.applied
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-[#191D29] hover:bg-[#8B9BFF] hover:text-black text-[#F3F5FA] border border-[#292E3D]'
+                          : 'bg-surface-3 hover:bg-accent hover:text-white text-fg border border-line'
                       }`}
                     >
                       {asset.applied ? (

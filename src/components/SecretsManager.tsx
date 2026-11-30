@@ -32,12 +32,14 @@ interface SecretsManagerProps {
   secrets: SecretItem[];
   onUpdateSecrets: (secrets: SecretItem[]) => void;
   appName?: string;
+  onOpenControlPanel?: () => void;
 }
 
 export const SecretsManager: React.FC<SecretsManagerProps> = ({
   secrets,
   onUpdateSecrets,
   appName = 'SiteHub',
+  onOpenControlPanel,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -117,7 +119,8 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
     setTestResult(null);
 
     let provider = 'google';
-    if (secret.name.includes('NEMOTRON')) provider = 'nemotron';
+    if (secret.name.includes('ANTHROPIC')) provider = 'anthropic';
+    else if (secret.name.includes('NEMOTRON')) provider = 'nemotron';
     else if (secret.name.includes('KIRA')) provider = 'kira';
     else if (secret.name.includes('OPENAI')) provider = 'openai';
     else if (secret.name.includes('DEEPSEEK')) provider = 'deepseek';
@@ -228,16 +231,32 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-neutral-950 p-6 overflow-y-auto text-xs">
+    <div className="flex-1 flex flex-col p-6 overflow-y-auto text-xs">
       <div className="max-w-6xl w-full mx-auto space-y-6">
+        {/* Server vs browser keys */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-accent/30 bg-accent/10">
+          <p className="text-[11px] text-fg-2 leading-relaxed">
+            Keys on this page are saved <strong className="text-white">only in this browser</strong>. To save keys once on the
+            server for every device and visitor, use the Control Panel.
+          </p>
+          {onOpenControlPanel && (
+            <button
+              onClick={onOpenControlPanel}
+              className="shrink-0 px-3 py-1.5 rounded-lg sh-btn-primary text-[11px] font-bold"
+            >
+              Open Control Panel
+            </button>
+          )}
+        </div>
+
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
           <div>
             <div className="flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-rose-400" />
               <h2 className="text-xl font-bold text-white tracking-tight">Secrets & Keys Manager</h2>
             </div>
-            <p className="text-neutral-400 mt-1 text-xs">
+            <p className="text-fg-2 mt-1 text-xs">
               Like Google AI Studio's Secrets panel. Encrypted with AES-256-GCM. Backend secrets never leave the server or appear in code commits.
             </p>
           </div>
@@ -245,21 +264,21 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsBulkModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold flex items-center gap-1.5 border border-neutral-700"
+              className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-elevated text-fg-2 font-semibold flex items-center gap-1.5 border border-line-strong"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Bulk Add (.env)</span>
             </button>
             <button
               onClick={handleExportExample}
-              className="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold flex items-center gap-1.5 border border-neutral-700"
+              className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-elevated text-fg-2 font-semibold flex items-center gap-1.5 border border-line-strong"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export (.env.example)</span>
             </button>
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-600/20"
+              className="px-4 py-1.5 rounded-xl sh-btn-primary text-white font-bold flex items-center gap-1.5 shadow-lg shadow-accent/20"
             >
               <Plus className="w-4 h-4" />
               <span>Add Secret</span>
@@ -268,11 +287,11 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
         </div>
 
         {/* Security Guarantee Notice */}
-        <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800 flex items-start gap-3 text-neutral-300">
+        <div className="p-3.5 rounded-xl bg-surface border border-line flex items-start gap-3 text-fg-2">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <span className="font-semibold text-white">Cryptographic Isolation</span>
-            <p className="text-[11px] text-neutral-400">
+            <p className="text-[11px] text-fg-2">
               Lookup priority: <code>Project Secret</code> → <code>Workspace Secret</code> → <code>App Secret</code> → <code>Environment Variable</code>. Keys are read only on the backend service layer via <code>getSecret(name)</code>.
             </p>
           </div>
@@ -280,20 +299,20 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
 
         {/* Search Bar */}
         <div className="relative">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-fg-3 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search secrets by name, category, or scope..."
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-200 placeholder-neutral-500 text-xs focus:outline-none focus:border-indigo-500"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface border border-line text-fg placeholder-fg-3 text-xs focus:outline-none focus:border-accent"
           />
         </div>
 
         {/* Secrets Table */}
-        <div className="rounded-2xl border border-neutral-800 overflow-hidden bg-neutral-900">
+        <div className="rounded-2xl border border-line overflow-hidden bg-surface">
           <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-950 text-neutral-400 uppercase text-[10px] tracking-wider border-b border-neutral-800 font-semibold">
+            <thead className="bg-canvas text-fg-2 uppercase text-[10px] tracking-wider border-b border-line font-semibold">
               <tr>
                 <th className="py-3 px-4">Name</th>
                 <th className="py-3 px-4">Category</th>
@@ -304,22 +323,22 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800 font-mono">
+            <tbody className="divide-y divide-line font-mono">
               {filtered.map(secret => {
                 const isTesting = testingId === secret.id;
                 return (
-                  <tr key={secret.id} className="hover:bg-neutral-800/50 transition-colors">
+                  <tr key={secret.id} className="hover:bg-surface-3/50 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-white font-mono flex items-center gap-2">
-                      <Lock className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+                      <Lock className="w-3.5 h-3.5 text-fg-3 shrink-0" />
                       <span>{secret.name}</span>
                     </td>
                     <td className="py-3.5 px-4 font-sans">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-neutral-800 text-neutral-300 border border-neutral-700">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-surface-3 text-fg-2 border border-line-strong">
                         {secret.category}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-sans text-neutral-400">{secret.scope}</td>
-                    <td className="py-3.5 px-4 text-neutral-400 font-mono text-[11px]">
+                    <td className="py-3.5 px-4 font-sans text-fg-2">{secret.scope}</td>
+                    <td className="py-3.5 px-4 text-fg-2 font-mono text-[11px]">
                       {maskSecretValue(secret.last4)}
                     </td>
                     <td className="py-3.5 px-4 font-sans">
@@ -329,7 +348,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                             ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                             : secret.status === 'Failing'
                             ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                            : 'bg-neutral-800 text-neutral-400'
+                            : 'bg-surface-3 text-fg-2'
                         }`}
                       >
                         <span
@@ -338,20 +357,20 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                               ? 'bg-emerald-400'
                               : secret.status === 'Failing'
                               ? 'bg-red-400'
-                              : 'bg-neutral-500'
+                              : 'bg-fg-3'
                           }`}
                         />
                         {secret.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-sans text-neutral-400 text-[11px]">
+                    <td className="py-3.5 px-4 font-sans text-fg-2 text-[11px]">
                       {secret.usedBy?.join(', ') || '—'}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-right space-x-2">
                       <button
                         onClick={() => handleTestSecret(secret)}
                         disabled={isTesting}
-                        className="px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-indigo-300 font-semibold text-[11px] border border-neutral-700 disabled:opacity-50 inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-surface-3 hover:bg-elevated text-accent-fg font-semibold text-[11px] border border-line-strong disabled:opacity-50 inline-flex items-center gap-1"
                       >
                         <RefreshCw className={`w-3 h-3 ${isTesting ? 'animate-spin' : ''}`} />
                         <span>Test</span>
@@ -388,20 +407,20 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
       {/* Add Secret Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-2xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-indigo-400" />
+                <Lock className="w-4 h-4 text-accent-fg" />
                 Add Encrypted Secret
               </h3>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-neutral-400 hover:text-white">
+              <button onClick={() => setIsAddModalOpen(false)} className="text-fg-2 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSaveSecret} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="font-semibold text-neutral-300 uppercase text-[10px] tracking-wider">
+                <label className="font-semibold text-fg-2 uppercase text-[10px] tracking-wider">
                   Secret Name (UPPER_SNAKE_CASE)
                 </label>
                 <input
@@ -410,13 +429,13 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                   value={newSecretName}
                   onChange={e => handleValidateName(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-white font-mono focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl bg-canvas border border-line text-white font-mono focus:outline-none focus:border-accent"
                 />
                 {nameError && <p className="text-red-400 text-[10px] mt-1">{nameError}</p>}
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-neutral-300 uppercase text-[10px] tracking-wider">
+                <label className="font-semibold text-fg-2 uppercase text-[10px] tracking-wider">
                   Secret Value (Encrypted upon save, never shown again)
                 </label>
                 <input
@@ -425,19 +444,19 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                   value={newSecretValue}
                   onChange={e => setNewSecretValue(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-white font-mono focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl bg-canvas border border-line text-white font-mono focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-semibold text-neutral-300 uppercase text-[10px] tracking-wider">
+                  <label className="font-semibold text-fg-2 uppercase text-[10px] tracking-wider">
                     Category
                   </label>
                   <select
                     value={newSecretCategory}
                     onChange={e => setNewSecretCategory(e.target.value as SecretCategory)}
-                    className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-canvas border border-line text-white focus:outline-none focus:border-accent"
                   >
                     <option value="AI key">AI key</option>
                     <option value="GitHub">GitHub</option>
@@ -450,13 +469,13 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-neutral-300 uppercase text-[10px] tracking-wider">
+                  <label className="font-semibold text-fg-2 uppercase text-[10px] tracking-wider">
                     Scope
                   </label>
                   <select
                     value={newSecretScope}
                     onChange={e => setNewSecretScope(e.target.value as SecretScope)}
-                    className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-canvas border border-line text-white focus:outline-none focus:border-accent"
                   >
                     <option value="App">App (Global)</option>
                     <option value="Workspace">Workspace</option>
@@ -466,7 +485,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-neutral-300 uppercase text-[10px] tracking-wider">
+                <label className="font-semibold text-fg-2 uppercase text-[10px] tracking-wider">
                   Optional Note / Documentation
                 </label>
                 <input
@@ -474,7 +493,7 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                   placeholder="Purpose of this key..."
                   value={newSecretNote}
                   onChange={e => setNewSecretNote(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl bg-canvas border border-line text-white focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -482,13 +501,13 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold"
+                  className="px-4 py-2 rounded-xl bg-surface-3 hover:bg-elevated text-fg-2 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20"
+                  className="px-5 py-2 rounded-xl sh-btn-primary text-white font-bold shadow-lg shadow-accent/20"
                 >
                   Encrypt & Save Secret
                 </button>
@@ -501,15 +520,15 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
       {/* Bulk Add Modal */}
       {isBulkModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+          <div className="w-full max-w-xl bg-surface border border-line rounded-2xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <h3 className="font-bold text-base text-white">Bulk Add Secrets (.env block)</h3>
-              <button onClick={() => setIsBulkModalOpen(false)} className="text-neutral-400 hover:text-white">
+              <button onClick={() => setIsBulkModalOpen(false)} className="text-fg-2 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-fg-2">
               Paste your standard <code>KEY=VALUE</code> environment variables. Each variable will be encrypted and saved with its value masked.
             </p>
 
@@ -518,19 +537,19 @@ export const SecretsManager: React.FC<SecretsManagerProps> = ({
               value={bulkEnvText}
               onChange={e => setBulkEnvText(e.target.value)}
               placeholder={`KIRA_API_KEY=sk-...\nKIRA_CODE_API_KEY=sk-...\nNEMOTRON_API_KEY=nvapi-...`}
-              className="w-full p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-indigo-500 resize-none"
+              className="w-full p-3 rounded-xl bg-canvas border border-line text-white font-mono text-xs focus:outline-none focus:border-accent resize-none"
             />
 
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setIsBulkModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold text-xs"
+                className="px-4 py-2 rounded-xl bg-surface-3 hover:bg-elevated text-fg-2 font-semibold text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleBulkAdd}
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs"
+                className="px-5 py-2 rounded-xl sh-btn-primary text-white font-bold text-xs"
               >
                 Parse & Encrypt All
               </button>

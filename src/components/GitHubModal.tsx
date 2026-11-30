@@ -301,19 +301,19 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 text-xs">
-      <div className="w-full max-w-2xl bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="w-full max-w-2xl bg-surface border border-line rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Modal Header */}
-        <div className="p-4 border-b border-neutral-800 flex items-center justify-between bg-neutral-950">
+        <div className="p-4 border-b border-line flex items-center justify-between bg-canvas">
           <div className="flex items-center gap-2.5">
-            <FolderGit2 className="w-5 h-5 text-indigo-400" />
+            <FolderGit2 className="w-5 h-5 text-accent-fg" />
             <div>
               <h3 className="font-bold text-sm text-white">GitHub Project Synchronization</h3>
-              <p className="text-[11px] text-neutral-400">
+              <p className="text-[11px] text-fg-2">
                 Create real repositories, push commits, and automate CI/CD deployments.
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800">
+          <button onClick={onClose} className="p-1 rounded-lg text-fg-2 hover:text-white hover:bg-surface-3">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -333,14 +333,14 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
 
           {/* STATE 1: NOT CONNECTED */}
           {!status.isConnected ? (
-            <div className="p-6 rounded-2xl bg-neutral-950 border border-neutral-800 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto text-white">
-                <FolderGit2 className="w-6 h-6 text-neutral-200" />
+            <div className="p-6 rounded-2xl bg-canvas border border-line text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-surface border border-line flex items-center justify-center mx-auto text-white">
+                <FolderGit2 className="w-6 h-6 text-fg" />
               </div>
 
               <div className="space-y-1">
                 <h4 className="font-bold text-base text-white">Connect Your GitHub Account</h4>
-                <p className="text-xs text-neutral-400 max-w-md mx-auto">
+                <p className="text-xs text-fg-2 max-w-md mx-auto">
                   Authorizes SiteHub to create repositories and commit code directly to your GitHub profile.
                 </p>
               </div>
@@ -357,17 +357,17 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                   </p>
                   {status.callbackUrl && (
                     <div className="pt-1">
-                      <div className="text-[10px] text-neutral-400 uppercase font-bold tracking-wider">
+                      <div className="text-[10px] text-fg-2 uppercase font-bold tracking-wider">
                         Required Authorization Callback URL:
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <code className="flex-1 p-1.5 bg-neutral-950 rounded border border-neutral-800 text-[11px] text-neutral-200 font-mono select-all truncate">
+                        <code className="flex-1 p-1.5 bg-canvas rounded border border-line text-[11px] text-fg font-mono select-all truncate">
                           {status.callbackUrl}
                         </code>
                         <button
                           type="button"
                           onClick={handleCopyCallback}
-                          className="px-2.5 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-semibold flex items-center gap-1 shrink-0"
+                          className="px-2.5 py-1.5 rounded bg-surface-3 hover:bg-elevated text-fg text-[11px] font-semibold flex items-center gap-1 shrink-0"
                         >
                           {copiedCallback ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                           <span>{copiedCallback ? 'Copied' : 'Copy'}</span>
@@ -382,16 +382,16 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                 type="button"
                 onClick={handleConnect}
                 disabled={isConnecting}
-                className="px-6 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-neutral-950 font-bold text-xs flex items-center justify-center gap-2 mx-auto shadow-lg transition-all disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-white hover:bg-fg text-canvas font-bold text-xs flex items-center justify-center gap-2 mx-auto shadow-lg transition-all disabled:opacity-50"
               >
                 {isConnecting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-neutral-950" />
+                    <Loader2 className="w-4 h-4 animate-spin text-canvas" />
                     <span>Connecting with GitHub...</span>
                   </>
                 ) : (
                   <>
-                    <FolderGit2 className="w-4 h-4 text-neutral-950" />
+                    <FolderGit2 className="w-4 h-4 text-canvas" />
                     <span>Connect with GitHub</span>
                   </>
                 )}
@@ -401,16 +401,16 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
             /* STATE 2: CONNECTED */
             <div className="space-y-5">
               {/* Connected User Identity Card */}
-              <div className="p-3.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-canvas border border-line flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {status.avatarUrl ? (
                     <img
                       src={status.avatarUrl}
                       alt={status.username || 'User'}
-                      className="w-10 h-10 rounded-full border border-neutral-700"
+                      className="w-10 h-10 rounded-full border border-line-strong"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white">
+                    <div className="w-10 h-10 rounded-full sh-btn-primary flex items-center justify-center font-bold text-white">
                       {status.username?.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -421,14 +421,14 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                         ● Verified Connected
                       </span>
                     </div>
-                    <span className="text-[11px] text-neutral-400">Official GitHub REST API</span>
+                    <span className="text-[11px] text-fg-2">Official GitHub REST API</span>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleDisconnect}
-                  className="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 border border-neutral-800 flex items-center gap-1.5 transition-colors"
+                  className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surface-3 text-fg-2 hover:text-red-400 border border-line flex items-center gap-1.5 transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Disconnect</span>
@@ -436,16 +436,16 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
               </div>
 
               {/* Repository Selector / Creator Tabs */}
-              <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 space-y-4">
-                <div className="flex items-center justify-between border-b border-neutral-800/80 pb-2">
+              <div className="p-4 rounded-xl bg-canvas border border-line space-y-4">
+                <div className="flex items-center justify-between border-b border-line/80 pb-2">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setRepoMode('create')}
                       className={`px-3 py-1 rounded-lg font-semibold transition-colors ${
                         repoMode === 'create'
-                          ? 'bg-neutral-800 text-white'
-                          : 'text-neutral-400 hover:text-white'
+                          ? 'bg-surface-3 text-white'
+                          : 'text-fg-2 hover:text-white'
                       }`}
                     >
                       + Create New Repository
@@ -455,8 +455,8 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                       onClick={() => setRepoMode('existing')}
                       className={`px-3 py-1 rounded-lg font-semibold transition-colors ${
                         repoMode === 'existing'
-                          ? 'bg-neutral-800 text-white'
-                          : 'text-neutral-400 hover:text-white'
+                          ? 'bg-surface-3 text-white'
+                          : 'text-fg-2 hover:text-white'
                       }`}
                     >
                       Select Existing ({userRepos.length})
@@ -473,29 +473,29 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                       </div>
                     )}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                      <label className="text-[10px] font-bold text-fg-2 uppercase tracking-wider">
                         Repository Name
                       </label>
                       <div className="flex items-center gap-2">
-                        <span className="text-neutral-500 font-mono">{status.username} /</span>
+                        <span className="text-fg-3 font-mono">{status.username} /</span>
                         <input
                           type="text"
                           value={newRepoName}
                           onChange={e => setNewRepoName(e.target.value)}
                           placeholder="e.g. restaurant-website"
                           required
-                          className="flex-1 px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-indigo-500"
+                          className="flex-1 px-3 py-2 rounded-xl bg-surface border border-line text-white font-mono text-xs focus:outline-none focus:border-accent"
                         />
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <label className="flex items-center gap-2 cursor-pointer text-neutral-300">
+                      <label className="flex items-center gap-2 cursor-pointer text-fg-2">
                         <input
                           type="checkbox"
                           checked={isPrivateRepo}
                           onChange={e => setIsPrivateRepo(e.target.checked)}
-                          className="rounded border-neutral-700 text-indigo-600 focus:ring-0"
+                          className="rounded border-line-strong text-accent focus:ring-0"
                         />
                         <div className="flex items-center gap-1.5">
                           {isPrivateRepo ? <Lock className="w-3.5 h-3.5 text-amber-400" /> : <Globe className="w-3.5 h-3.5 text-emerald-400" />}
@@ -506,7 +506,7 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                       <button
                         type="submit"
                         disabled={isCreatingRepo || !newRepoName.trim()}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl sh-btn-primary text-white font-bold flex items-center gap-1.5 disabled:opacity-50"
                       >
                         {isCreatingRepo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                         <span>Create on GitHub</span>
@@ -517,7 +517,7 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                   /* TAB B: Select Existing Repository */
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                      <label className="text-[10px] font-bold text-fg-2 uppercase tracking-wider">
                         Target Repository
                       </label>
                       <select
@@ -527,7 +527,7 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                           const found = userRepos.find(r => r.name === e.target.value);
                           if (found) setSelectedRepoOwner(found.owner);
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-indigo-500"
+                        className="w-full px-3 py-2 rounded-xl bg-surface border border-line text-white font-mono text-xs focus:outline-none focus:border-accent"
                       >
                         <option value="">-- Choose Repository --</option>
                         {userRepos.map(repo => (
@@ -543,17 +543,17 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
 
               {/* Commit & Real Git Push Form */}
               {selectedRepoName && (
-                <form onSubmit={handlePush} className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 space-y-3">
+                <form onSubmit={handlePush} className="p-4 rounded-xl bg-canvas border border-line space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="font-bold text-white text-xs flex items-center gap-1.5">
                       <GitCommit className="w-4 h-4 text-emerald-400" />
                       <span>Commit Generated Files to {selectedRepoOwner}/{selectedRepoName}</span>
                     </div>
-                    <span className="font-mono text-[10px] text-neutral-500">Branch: {conn.branch || 'main'}</span>
+                    <span className="font-mono text-[10px] text-fg-3">Branch: {conn.branch || 'main'}</span>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                    <label className="text-[10px] font-bold text-fg-2 uppercase tracking-wider">
                       Commit Message
                     </label>
                     <input
@@ -562,7 +562,7 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                       onChange={e => setCommitMessage(e.target.value)}
                       placeholder="e.g. feat: add reservation booking and update styling"
                       required
-                      className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3 py-2 rounded-xl bg-surface border border-line text-white font-mono text-xs focus:outline-none focus:border-accent"
                     />
                   </div>
 
@@ -597,7 +597,7 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
                           href={syncSuccess.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 underline font-semibold"
+                          className="inline-flex items-center gap-1 text-accent-fg hover:text-accent-fg underline font-semibold"
                         >
                           <span>View Commit on GitHub</span>
                           <ExternalLink className="w-3 h-3" />
@@ -616,28 +616,28 @@ export const GitHubModal: React.FC<GitHubModalProps> = ({
 
               {/* Real Sync Commit History */}
               {syncHistory.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-neutral-800">
-                  <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                <div className="space-y-2 pt-2 border-t border-line">
+                  <div className="text-[10px] font-bold text-fg-2 uppercase tracking-wider">
                     Recent Verified Commits
                   </div>
                   <div className="max-h-36 overflow-y-auto space-y-1.5 font-mono">
                     {syncHistory.map((item, idx) => (
                       <div
                         key={idx}
-                        className="p-2 rounded-lg bg-neutral-950 border border-neutral-800 flex items-center justify-between text-[11px]"
+                        className="p-2 rounded-lg bg-canvas border border-line flex items-center justify-between text-[11px]"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <a
                             href={item.commitUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-1.5 py-0.5 rounded bg-neutral-900 text-indigo-400 hover:text-indigo-300 font-bold underline"
+                            className="px-1.5 py-0.5 rounded bg-surface text-accent-fg hover:text-accent-fg font-bold underline"
                           >
                             {item.commitSha.slice(0, 7)}
                           </a>
-                          <span className="text-neutral-200 truncate">{item.commitMessage}</span>
+                          <span className="text-fg truncate">{item.commitMessage}</span>
                         </div>
-                        <span className="text-[10px] text-neutral-500 shrink-0">
+                        <span className="text-[10px] text-fg-3 shrink-0">
                           {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>

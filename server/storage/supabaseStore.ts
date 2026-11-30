@@ -1,9 +1,17 @@
 /**
- * SiteHub Supabase Database & Persistence Client
- * Connects to Supabase project omtpzesyovduuubkosxz for atomic persistence across Render deploys.
+ * Published-site data store: form submissions, bookings, orders, and published pages.
+ * Order of preference: Neon Postgres (DATABASE_URL) → Supabase (legacy) → in-memory.
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { ensureDatabaseReady, getPostgresPool } from './postgres.js';
+
+/** Returns the Neon pool once tables exist, else null. */
+async function neon() {
+  const pool = getPostgresPool();
+  if (!pool) return null;
+  return (await ensureDatabaseReady()) ? pool : null;
+}
 
 export interface FormSubmissionRecord {
   id: string;
@@ -75,7 +83,7 @@ export class SupabaseStore {
       process.env.SUPABASE_ANON_KEY?.trim() ||
       process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
 
-    if (supabaseKey) {
+    if (supabaseKey && !process.env.DATABASE_URL) {
       try {
         this.client = createClient(supabaseUrl, supabaseKey, {
           auth: { persistSession: false },
@@ -85,8 +93,8 @@ export class SupabaseStore {
       } catch (err: any) {
         console.warn(`[Supabase Store] Initialization warning: ${err.message}. Using memory fallback.`);
       }
-    } else {
-      console.warn(`[Supabase Store] SUPABASE_ANON_KEY not set; using local memory store.`);
+    } else if (!process.env.DATABASE_URL) {
+      console.warn(`[SiteHub Store] No DATABASE_URL (Neon) or Supabase key set; published-site data is kept in memory only.`);
     }
   }
 
@@ -100,7 +108,17 @@ export class SupabaseStore {
   // --- Submissions ---
   async saveSubmission(sub: FormSubmissionRecord): Promise<void> {
     this.memoryStore.submissions.push(sub);
-    if (this.client) {
+    const pg = await neon();
+    if (pg) {
+      try {
+        await pg.query(
+          'INSERT INTO sitehub_form_submissions (id, site_id, name, email, message, data, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING',
+          [sub.id, sub.siteId ?? null, sub.name ?? null, sub.email ?? null, sub.message ?? null, JSON.stringify(sub.data ?? {}), sub.createdAt]
+        );
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Failed to write form submission:', err.message);
+      }
+    } else if (this.client) {
       try {
         await this.client.from('form_submissions').insert([
           {
@@ -122,7 +140,17 @@ export class SupabaseStore {
   // --- Bookings ---
   async saveBooking(booking: BookingRecord): Promise<void> {
     this.memoryStore.bookings.push(booking);
-    if (this.client) {
+    const pg = await neon();
+    if (pg) {
+      try {
+        await pg.query(
+          'INSERT INTO sitehub_bookings (id, site_id, booking_date, booking_time, guests, customer_name, customer_email, status, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING',
+          [booking.id, booking.siteId ?? null, booking.date, booking.time, booking.guests, booking.name, booking.email, booking.status, booking.createdAt]
+        );
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Failed to write booking:', err.message);
+      }
+    } else if (this.client) {
       try {
         await this.client.from('bookings').insert([
           {
@@ -146,7 +174,17 @@ export class SupabaseStore {
   // --- Orders ---
   async saveOrder(order: OrderRecord): Promise<void> {
     this.memoryStore.orders.push(order);
-    if (this.client) {
+    const pg = await neon();
+    if (pg) {
+      try {
+        await pg.query(
+          'INSERT INTO sitehub_orders (id, site_id, items, total, customer_name, customer_email, status, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING',
+          [order.id, order.siteId ?? null, JSON.stringify(order.items ?? []), order.total, order.customerName ?? null, order.customerEmail ?? null, order.status, order.createdAt]
+        );
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Failed to write order:', err.message);
+      }
+    } else if (this.client) {
       try {
         await this.client.from('orders').insert([
           {
@@ -169,7 +207,20 @@ export class SupabaseStore {
   // --- Deployments ---
   async saveDeployment(deployment: DeploymentRecord): Promise<void> {
     this.memoryStore.deployments.set(deployment.slug, deployment);
-    if (this.client) {
+    const pg = await neon();
+    if (pg) {
+      try {
+        await pg.query(
+          `INSERT INTO sitehub_published_sites (slug, id, site_id, url, html_content, site_document, published_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT (slug) DO UPDATE SET id = EXCLUDED.id, site_id = EXCLUDED.site_id, url = EXCLUDED.url,
+             html_content = EXCLUDED.html_content, site_document = EXCLUDED.site_document, published_at = EXCLUDED.published_at`,
+          [deployment.slug, deployment.id, deployment.siteId, deployment.url, deployment.htmlContent, JSON.stringify(deployment.siteDocument ?? null), deployment.publishedAt]
+        );
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Failed to write published site:', err.message);
+      }
+    } else if (this.client) {
       try {
         await this.client.from('deployments').upsert([
           {
@@ -189,7 +240,26 @@ export class SupabaseStore {
   }
 
   async getDeployment(slug: string): Promise<DeploymentRecord | null> {
-    if (this.client) {
+    const pg = await neon();
+    if (pg) {
+      try {
+        const { rows } = await pg.query('SELECT * FROM sitehub_published_sites WHERE slug = $1', [slug]);
+        const row = rows[0];
+        if (row) {
+          return {
+            id: row.id,
+            siteId: row.site_id,
+            slug: row.slug,
+            url: row.url,
+            htmlContent: row.html_content,
+            siteDocument: row.site_document,
+            publishedAt: new Date(row.published_at).toISOString(),
+          };
+        }
+      } catch (err: any) {
+        console.warn('[SiteHub Database] Failed to read published site:', err.message);
+      }
+    } else if (this.client) {
       try {
         const { data } = await this.client
           .from('deployments')

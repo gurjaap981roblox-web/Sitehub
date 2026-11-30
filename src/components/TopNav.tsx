@@ -32,6 +32,7 @@ import {
   Undo2,
   Cpu,
   Zap,
+  Plus,
 } from 'lucide-react';
 import { DeviceMode, LanguageCode, SiteDocument, WorkspaceTab } from '../types/site';
 import { STARTER_TEMPLATES } from '../lib/templates';
@@ -58,6 +59,7 @@ interface TopNavProps {
   onSelectLanguage: (lang: LanguageCode) => void;
   onExport: (format: 'zip' | 'html' | 'json') => void;
   onToggleMobileMenu?: () => void;
+  onNewProject?: () => void;
   onToggleMobileAi?: () => void;
   isMobileAiOpen?: boolean;
   isRunSettingsOpen?: boolean;
@@ -87,11 +89,12 @@ export const TopNav: React.FC<TopNavProps> = ({
   onSelectLanguage,
   onExport,
   onToggleMobileMenu,
+  onNewProject,
   onToggleMobileAi,
   isMobileAiOpen,
   isRunSettingsOpen,
   onToggleRunSettings,
-  selectedModel = 'gemini-3.8-flash',
+  selectedModel = 'claude-sonnet-5-5',
   hasValidApiKey = true,
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
@@ -117,13 +120,14 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <header className="h-13 bg-[#0F1118] border-b border-[#292E3D] px-3 sm:px-4 flex items-center justify-between select-none z-30 shrink-0">
+    <header className="relative h-14 sh-glass border-b border-line/80 px-3 sm:px-4 flex items-center justify-between select-none z-30 shrink-0">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
       {/* Left: Brand + Project Switcher + Title */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="flex items-center gap-2 pr-2.5 sm:pr-3 border-r border-[#292E3D] shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B9BFF] via-[#6366f1] to-violet-800 p-[1px] shadow-lg shadow-[#8B9BFF]/20 shrink-0">
-            <div className="w-full h-full bg-[#0B0D12] rounded-[11px] flex items-center justify-center">
-              <svg className="w-4 h-4 text-[#8B9BFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex md:hidden items-center gap-2 pr-2.5 sm:pr-3 border-r border-line shrink-0">
+          <div className="w-8 h-8 rounded-xl sh-btn-primary flex items-center justify-center shrink-0">
+            <div className="flex items-center justify-center">
+              <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="12 2 2 7 12 12 22 7 12 2" />
                 <polyline points="2 17 12 22 22 17" />
                 <polyline points="2 12 12 17 22 12" />
@@ -131,17 +135,17 @@ export const TopNav: React.FC<TopNavProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="font-extrabold text-sm tracking-tight text-[#F3F5FA]">
-              Site<span className="text-[#8B9BFF]">Hub</span>
+            <span className="font-display font-bold text-[15px] tracking-tight text-fg">
+              Site<span className="sh-gradient-text">Hub</span>
             </span>
-            <span className="hidden sm:inline-block text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[#191D29] text-[#8B9BFF] border border-[#292E3D] font-mono">
+            <span className="hidden sm:inline-block text-[9px] font-bold tracking-[0.14em] uppercase px-1.5 py-0.5 rounded-md bg-accent/15 text-accent-fg border border-accent/30 font-mono">
               STUDIO
             </span>
           </div>
         </div>
 
-        {/* Project Selector & Editable Title */}
-        <div className="flex items-center gap-2">
+        {/* Project Selector & Editable Title (hidden on phones to keep the bar uncluttered) */}
+        <div className="hidden sm:flex items-center gap-2 min-w-0">
           {isEditingName ? (
             <input
               type="text"
@@ -150,7 +154,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               onChange={e => setNameValue(e.target.value)}
               onBlur={handleNameBlur}
               onKeyDown={e => e.key === 'Enter' && handleNameBlur()}
-              className="px-2 py-0.5 text-xs font-semibold bg-neutral-950 border border-indigo-500 rounded text-white focus:outline-none"
+              className="px-2 py-0.5 text-xs font-semibold bg-canvas border border-accent rounded text-white focus:outline-none"
             />
           ) : (
             <button
@@ -159,10 +163,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setIsEditingName(true);
               }}
               title="Click to rename project"
-              className="px-2 py-1 rounded text-xs font-semibold text-neutral-200 hover:text-white hover:bg-neutral-800 transition-colors flex items-center gap-1.5"
+              className="px-2 py-1 rounded-lg text-xs font-semibold text-fg hover:text-white hover:bg-surface-3 transition-colors flex items-center gap-1.5 whitespace-nowrap max-w-[220px]"
             >
-              <span>{site.name}</span>
-              <span className="text-[10px] text-neutral-500 uppercase px-1.5 py-0.2 bg-neutral-800 rounded">
+              <span className="truncate">{site.name}</span>
+              <span className="text-[10px] text-fg-3 uppercase px-1.5 py-0.2 bg-surface-3 rounded">
                 v{site.version}
               </span>
             </button>
@@ -172,14 +176,14 @@ export const TopNav: React.FC<TopNavProps> = ({
           <div className="relative">
             <button
               onClick={() => setIsTemplateMenuOpen(!isTemplateMenuOpen)}
-              className="p-1 rounded text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 text-xs flex items-center gap-1"
+              className="p-1 rounded text-fg-2 hover:text-fg hover:bg-surface-3 text-xs flex items-center gap-1"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <ChevronDown className="w-3 h-3" />
             </button>
             {isTemplateMenuOpen && (
-              <div className="absolute top-8 left-0 w-64 bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl p-2 z-50 space-y-1">
-                <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider px-2 py-1">
+              <div className="absolute top-8 left-0 w-64 bg-surface border border-line rounded-xl shadow-2xl p-2 z-50 space-y-1">
+                <div className="sh-label px-2 py-1">
                   Starter Templates
                 </div>
                 {STARTER_TEMPLATES.map(tpl => (
@@ -189,10 +193,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                       onSelectTemplate(tpl);
                       setIsTemplateMenuOpen(false);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-fg-2 hover:text-white hover:bg-surface-3 flex items-center justify-between"
                   >
                     <span className="font-medium">{tpl.name}</span>
-                    <span className="text-[10px] uppercase font-mono px-1 bg-neutral-950 rounded text-neutral-500">
+                    <span className="text-[10px] uppercase font-mono px-1 bg-canvas rounded text-fg-3">
                       {tpl.language}
                     </span>
                   </button>
@@ -203,92 +207,37 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </div>
 
-      {/* Center: Quick Workspace Switcher */}
-      <div className="hidden lg:flex items-center gap-1 bg-[#131620] p-1 rounded-xl border border-[#292E3D]">
-        <button
-          onClick={() => onSelectTab('chat')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-            activeTab === 'chat'
-              ? 'bg-[#191D29] text-[#8B9BFF] font-semibold border border-[#292E3D]'
-              : 'text-[#737C90] hover:text-[#F3F5FA]'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#8B9BFF]" />
-          <span>Chat</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('build')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-            activeTab === 'build'
-              ? 'bg-[#191D29] text-[#8B9BFF] font-semibold border border-[#292E3D]'
-              : 'text-[#737C90] hover:text-[#F3F5FA]'
-          }`}
-        >
-          <Palette className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Build</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('code')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-            activeTab === 'code'
-              ? 'bg-[#191D29] text-[#8B9BFF] font-semibold border border-[#292E3D]'
-              : 'text-[#737C90] hover:text-[#F3F5FA]'
-          }`}
-        >
-          <Code2 className="w-3.5 h-3.5 text-amber-400" />
-          <span>Code</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('stream')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-            activeTab === 'stream'
-              ? 'bg-[#191D29] text-[#8B9BFF] font-semibold border border-[#292E3D]'
-              : 'text-[#737C90] hover:text-[#F3F5FA]'
-          }`}
-        >
-          <Zap className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Stream</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('projects')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-            activeTab === 'projects'
-              ? 'bg-[#191D29] text-[#8B9BFF] font-semibold border border-[#292E3D]'
-              : 'text-[#737C90] hover:text-[#F3F5FA]'
-          }`}
-        >
-          <FolderGit2 className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Projects</span>
-        </button>
+      {/* Center: announcement chip (workspace navigation lives in the sidebar) */}
+      <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2/80 border border-line text-[11px] text-fg-2 whitespace-nowrap min-w-0">
+        <Sparkles className="w-3.5 h-3.5 text-accent-fg" />
+        <span>
+          Websites built <span className="text-accent-fg font-semibold">with Claude</span> in one prompt
+        </span>
       </div>
 
       {/* Right: Device Modes, History, GitHub, Deploy & Settings */}
       <div className="flex items-center gap-2">
         {/* Device Viewport Toggle (Only in Visual Canvas mode) */}
         {activeTab === 'build' && (
-          <div className="hidden sm:flex items-center gap-1 bg-neutral-950 p-1 rounded-lg border border-neutral-800">
+          <div className="hidden sm:flex items-center gap-1 bg-canvas p-1 rounded-lg border border-line">
             <button
               onClick={() => onSelectDeviceMode('desktop')}
               title={t.devices.desktop}
-              className={`p-1 rounded ${deviceMode === 'desktop' ? 'bg-neutral-800 text-white' : 'text-neutral-400 hover:text-neutral-200'}`}
+              className={`p-1 rounded ${deviceMode === 'desktop' ? 'bg-surface-3 text-white' : 'text-fg-2 hover:text-fg'}`}
             >
               <Laptop className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onSelectDeviceMode('tablet')}
               title={t.devices.tablet}
-              className={`p-1 rounded ${deviceMode === 'tablet' ? 'bg-neutral-800 text-white' : 'text-neutral-400 hover:text-neutral-200'}`}
+              className={`p-1 rounded ${deviceMode === 'tablet' ? 'bg-surface-3 text-white' : 'text-fg-2 hover:text-fg'}`}
             >
               <Tablet className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onSelectDeviceMode('mobile')}
               title={t.devices.mobile}
-              className={`p-1 rounded ${deviceMode === 'mobile' ? 'bg-neutral-800 text-white' : 'text-neutral-400 hover:text-neutral-200'}`}
+              className={`p-1 rounded ${deviceMode === 'mobile' ? 'bg-surface-3 text-white' : 'text-fg-2 hover:text-fg'}`}
             >
               <Smartphone className="w-3.5 h-3.5" />
             </button>
@@ -296,12 +245,12 @@ export const TopNav: React.FC<TopNavProps> = ({
         )}
 
         {/* Undo / Redo */}
-        <div className="hidden sm:flex items-center gap-0.5 border-r border-neutral-800 pr-2">
+        <div className="hidden sm:flex items-center gap-0.5 border-r border-line pr-2">
           <button
             onClick={onUndo}
             disabled={!canUndo}
             title={t.actions.undo}
-            className="p-1 rounded text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:text-neutral-400"
+            className="p-1 rounded text-fg-2 hover:text-white disabled:opacity-30 disabled:hover:text-fg-2"
           >
             <Undo2 className="w-3.5 h-3.5" />
           </button>
@@ -309,7 +258,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={onRedo}
             disabled={!canRedo}
             title={t.actions.redo}
-            className="p-1 rounded text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:text-neutral-400"
+            className="p-1 rounded text-fg-2 hover:text-white disabled:opacity-30 disabled:hover:text-fg-2"
           >
             <Redo2 className="w-3.5 h-3.5" />
           </button>
@@ -319,21 +268,21 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div className="relative">
           <button
             onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-            className="px-2 py-1 rounded-lg bg-neutral-800/80 hover:bg-neutral-800 text-neutral-300 text-xs flex items-center gap-1 border border-neutral-700/60"
+            className="px-2 py-1 rounded-lg bg-surface-3/80 hover:bg-surface-3 text-fg-2 text-xs flex items-center gap-1 border border-line-strong/60"
           >
-            <Globe className="w-3.5 h-3.5 text-indigo-400" />
+            <Globe className="w-3.5 h-3.5 text-accent-fg" />
             <span className="uppercase font-mono text-[11px]">{currentLang}</span>
-            <ChevronDown className="w-3 h-3 text-neutral-500" />
+            <ChevronDown className="w-3 h-3 text-fg-3" />
           </button>
           {isLangMenuOpen && (
-            <div className="absolute top-8 right-0 w-36 bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+            <div className="absolute top-8 right-0 w-36 bg-surface border border-line rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
               <button
                 onClick={() => {
                   onSelectLanguage('en');
                   setIsLangMenuOpen(false);
                 }}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between ${
-                  currentLang === 'en' ? 'bg-indigo-600/30 text-indigo-300 font-semibold' : 'text-neutral-300 hover:bg-neutral-800'
+                  currentLang === 'en' ? 'bg-accent/30 text-accent-fg font-semibold' : 'text-fg-2 hover:bg-surface-3'
                 }`}
               >
                 <span>English</span>
@@ -345,7 +294,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   setIsLangMenuOpen(false);
                 }}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between ${
-                  currentLang === 'hi' ? 'bg-indigo-600/30 text-indigo-300 font-semibold' : 'text-neutral-300 hover:bg-neutral-800'
+                  currentLang === 'hi' ? 'bg-accent/30 text-accent-fg font-semibold' : 'text-fg-2 hover:bg-surface-3'
                 }`}
               >
                 <span>हिन्दी (Hindi)</span>
@@ -357,7 +306,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   setIsLangMenuOpen(false);
                 }}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between ${
-                  currentLang === 'pa' ? 'bg-indigo-600/30 text-indigo-300 font-semibold' : 'text-neutral-300 hover:bg-neutral-800'
+                  currentLang === 'pa' ? 'bg-accent/30 text-accent-fg font-semibold' : 'text-fg-2 hover:bg-surface-3'
                 }`}
               >
                 <span>ਪੰਜਾਬੀ (Punjabi)</span>
@@ -370,9 +319,9 @@ export const TopNav: React.FC<TopNavProps> = ({
         {/* GitHub Sync Button */}
         <button
           onClick={onOpenGitHub}
-          className="hidden lg:flex px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium items-center gap-1.5 border border-neutral-700/60 shadow-sm transition-all"
+          className="hidden lg:flex px-2.5 py-1.5 rounded-lg bg-surface-3 hover:bg-elevated text-fg text-xs font-medium items-center gap-1.5 border border-line-strong/60 shadow-sm transition-all whitespace-nowrap"
         >
-          <FolderGit2 className="w-3.5 h-3.5 text-neutral-300" />
+          <FolderGit2 className="w-3.5 h-3.5 text-fg-2" />
           <span className="hidden xl:inline">{t.actions.saveToGitHub}</span>
         </button>
 
@@ -380,21 +329,21 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div className="hidden sm:block relative">
           <button
             onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-            className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs flex items-center gap-1 border border-neutral-700/60"
+            className="p-1.5 rounded-lg bg-surface-3 hover:bg-elevated text-fg-2 text-xs flex items-center gap-1 border border-line-strong/60"
             title="Export bundle"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
           {isExportMenuOpen && (
-            <div className="absolute top-8 right-0 w-48 bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+            <div className="absolute top-8 right-0 w-48 bg-surface border border-line rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
               <button
                 onClick={() => {
                   onExport('zip');
                   setIsExportMenuOpen(false);
                 }}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:bg-neutral-800 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-fg-2 hover:bg-surface-3 flex items-center gap-2"
               >
-                <Download className="w-3.5 h-3.5 text-indigo-400" />
+                <Download className="w-3.5 h-3.5 text-accent-fg" />
                 <span>{t.actions.exportZip}</span>
               </button>
               <button
@@ -402,7 +351,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   onExport('html');
                   setIsExportMenuOpen(false);
                 }}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:bg-neutral-800 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-fg-2 hover:bg-surface-3 flex items-center gap-2"
               >
                 <FileCode className="w-3.5 h-3.5 text-amber-400" />
                 <span>{t.actions.exportHtml}</span>
@@ -412,7 +361,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   onExport('json');
                   setIsExportMenuOpen(false);
                 }}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:bg-neutral-800 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-fg-2 hover:bg-surface-3 flex items-center gap-2"
               >
                 <Code2 className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{t.actions.exportJson}</span>
@@ -425,7 +374,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           onClick={handleShareClick}
           title={t.actions.share}
-          className="hidden sm:flex p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs items-center gap-1 border border-neutral-700/60"
+          className="hidden sm:flex p-1.5 rounded-lg bg-surface-3 hover:bg-elevated text-fg-2 text-xs items-center gap-1 border border-line-strong/60"
         >
           {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
         </button>
@@ -436,7 +385,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           title={hasValidApiKey ? `Active Provider: ${selectedModel}` : 'Configure AI Provider'}
           className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono border transition-colors ${
             hasValidApiKey
-              ? 'bg-[#131620] border-[#292E3D] text-[#8B9BFF] hover:border-[#8B9BFF]/50'
+              ? 'bg-surface-2 border-line text-accent-fg hover:border-accent/50'
               : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
           }`}
         >
@@ -444,10 +393,21 @@ export const TopNav: React.FC<TopNavProps> = ({
           <span className="truncate max-w-[110px]">{selectedModel}</span>
         </button>
 
+        {/* New Project */}
+        {onNewProject && (
+          <button
+            onClick={onNewProject}
+            className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg sh-btn-primary text-xs items-center gap-1.5 shrink-0 whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Project</span>
+          </button>
+        )}
+
         {/* Deploy & Publish Button */}
         <button
           onClick={onOpenDeploy}
-          className="px-3 py-1.5 rounded-lg bg-[#8B9BFF] hover:bg-[#A5B4FC] text-black text-xs font-semibold flex items-center gap-1.5 shadow-md transition-all active:scale-95 shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-surface-3 hover:bg-elevated border border-line-strong text-fg text-xs font-medium flex items-center gap-1.5 shrink-0"
         >
           <Rocket className="w-3.5 h-3.5" />
           <span className="hidden xs:inline">{t.actions.deploy}</span>
@@ -458,10 +418,10 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             onClick={onToggleRunSettings}
             title={isRunSettingsOpen ? 'Collapse Run Settings' : 'Expand Run Settings'}
-            className={`p-1.5 rounded-lg border transition-colors ${
+            className={`hidden md:inline-flex p-1.5 rounded-lg border transition-colors ${
               isRunSettingsOpen
-                ? 'bg-[#191D29] border-[#8B9BFF] text-[#8B9BFF]'
-                : 'bg-[#131620] border-[#292E3D] text-[#737C90] hover:text-[#F3F5FA] hover:bg-[#191D29]'
+                ? 'bg-surface-3 border-accent text-accent-fg'
+                : 'bg-surface-2 border-line text-fg-3 hover:text-fg hover:bg-surface-3'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -472,7 +432,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           onClick={onOpenSettings}
           title="Studio Settings"
-          className="hidden sm:flex p-1.5 rounded-lg text-[#737C90] hover:text-[#F3F5FA] hover:bg-[#191D29] transition-colors"
+          className="hidden sm:flex p-1.5 rounded-lg text-fg-3 hover:text-fg hover:bg-surface-3 transition-colors"
         >
           <SettingsIcon className="w-4 h-4" />
         </button>
@@ -481,7 +441,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden p-1.5 rounded-lg text-[#737C90] hover:text-[#F3F5FA] hover:bg-[#191D29] transition-colors"
+            className="md:hidden p-1.5 rounded-lg text-fg-3 hover:text-fg hover:bg-surface-3 transition-colors"
             title="Open Studio Menu"
           >
             <Menu className="w-4 h-4" />
